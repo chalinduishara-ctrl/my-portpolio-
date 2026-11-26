@@ -160,7 +160,7 @@ fn vs_main(@builtin(vertex_index) idx: u32) -> VertexOut {
 
 fn hash21(p: vec2<f32>) -> f32 {
   var p3 = fract(vec3<f32>(p.x, p.y, p.x) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
+  p3 += vec3<f32>(dot(p3, p3.yzx + vec3<f32>(33.33)));
   return fract((p3.x + p3.y) * p3.z);
 }
 
@@ -606,7 +606,18 @@ class QuantumKernelController implements QuantumKernelAPI {
         alphaMode: "opaque",
       });
 
-      const module = device.createShaderModule({ code: WGSL_SHADER });
+      const module = device.createShaderModule({ code: WGSL_SHADER }) as {
+        getCompilationInfo?: () => Promise<{
+          messages?: Array<{ type?: string }>;
+        }>;
+      };
+      if (typeof module.getCompilationInfo === "function") {
+        const info = await module.getCompilationInfo();
+        if (info?.messages?.some((m) => m.type === "error")) {
+          return false;
+        }
+      }
+
       const pipeline = device.createRenderPipeline({
         layout: "auto",
         vertex: { module, entryPoint: "vs_main" },
@@ -744,12 +755,21 @@ class QuantumKernelController implements QuantumKernelAPI {
 
     const elapsedSec = this.reducedMotion ? 1.5 : (now - this.startTime) / 1000;
 
-    if (this.backend === "WebGPU") {
-      this.renderWebGPU(elapsedSec);
-    } else if (this.backend === "WebGL2") {
-      this.renderWebGL2(elapsedSec);
-    } else if (this.backend === "Canvas2D") {
-      this.renderCanvas2D(elapsedSec);
+    try {
+      if (this.backend === "WebGPU") {
+        this.renderWebGPU(elapsedSec);
+      } else if (this.backend === "WebGL2") {
+        this.renderWebGL2(elapsedSec);
+      } else if (this.backend === "Canvas2D") {
+        this.renderCanvas2D(elapsedSec);
+      }
+    } catch {
+      if (this.canvas) {
+        this.gpuDevice = null;
+        this.gpuContext = null;
+        this.gpuPipeline = null;
+        this.initCanvas2D(this.canvas);
+      }
     }
 
     this.emitTelemetry(false);
@@ -769,7 +789,9 @@ class QuantumKernelController implements QuantumKernelAPI {
       !this.gpuContext ||
       !this.gpuPipeline ||
       !this.gpuUniformBuffer ||
-      !this.gpuBindGroup
+      !this.gpuBindGroup ||
+      this.canvas.width < 1 ||
+      this.canvas.height < 1
     ) {
       return;
     }
@@ -800,7 +822,7 @@ class QuantumKernelController implements QuantumKernelAPI {
       colorAttachments: [
         {
           view,
-          clearValue: { r: 0.0117, g: 0.0274, b: 0.0392, a: 1 },
+          clearValue: { r: 1, g: 1, b: 1, a: 1 },
           loadOp: "clear",
           storeOp: "store",
         },

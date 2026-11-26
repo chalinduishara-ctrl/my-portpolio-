@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { Component, useCallback, useState, type ErrorInfo, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 import { MotionConfig as FramerMotionConfig } from "framer-motion";
 import { BackgroundLaptopStage } from "./components/BackgroundLaptopStage";
@@ -24,9 +24,51 @@ import {
 } from "./components/WelcomeCinemaOverlay";
 import { WelcomeLaptopIntro } from "./components/WelcomeLaptopIntro";
 
+class PortfolioErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Handled gracefully by fallback state
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-slate-900">
+          <p className="font-mono text-xs font-semibold tracking-widest text-[#0D9488] uppercase">
+            Kalahansa Hathurusinghe · Portfolio
+          </p>
+          <h1 className="mt-2 font-display text-2xl font-bold text-slate-950">
+            Studio View Interrupted
+          </h1>
+          <p className="mt-2 max-w-md text-sm text-slate-600">
+            The interactive 3D layer hit a browser constraint. Reload to reinitialize cleanly.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-5 rounded-xl bg-slate-950 px-5 py-2.5 font-mono text-xs font-semibold text-white transition-colors hover:bg-[#0D9488]"
+          >
+            Reload Workstation
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [introPhase, setIntroPhase] = useState<IntroPhase>("playing");
   const [introRunKey, setIntroRunKey] = useState(0);
+  const [isExploded, setIsExploded] = useState(false);
 
   const handleBeginConnect = useCallback(() => {
     setIntroPhase((prev) => (prev === "playing" ? "connecting" : prev));
@@ -42,15 +84,21 @@ export default function App() {
 
   const handleReplayIntro = useCallback(() => {
     smoothScrollTo(0, 0);
+    setIsExploded(false);
     setIntroPhase("playing");
     setIntroRunKey((k) => k + 1);
+  }, []);
+
+  const handleToggleExplode = useCallback(() => {
+    setIsExploded((prev) => !prev);
   }, []);
 
   const introReady = introPhase !== "playing";
 
   return (
-    <FramerMotionConfig reducedMotion="user">
-      <MotionConfig reducedMotion="user">
+    <PortfolioErrorBoundary>
+      <FramerMotionConfig reducedMotion="user">
+        <MotionConfig reducedMotion="user">
         <SmoothScrollProvider>
           <div className="relative min-h-screen bg-white text-slate-900">
             {/* Plane 0: Arrival Cinema Sequence (connects physically onto the closed 3D laptop lid) */}
@@ -64,7 +112,11 @@ export default function App() {
 
             {/* Plane 1: Ambient Architectural Field & Persistent 3D Laptop Background (pointer-events-none) */}
             <QuantumCanvasPlane />
-            <BackgroundLaptopStage introPhase={introPhase} introRunKey={introRunKey} />
+            <BackgroundLaptopStage
+              introPhase={introPhase}
+              introRunKey={introRunKey}
+              isExploded={isExploded}
+            />
 
             {/* Plane 2: Foreground Portfolio Interface (z-10, pointer-events-auto) */}
             <div className="pointer-events-auto relative z-10 flex min-h-screen flex-col">
@@ -72,6 +124,8 @@ export default function App() {
               <main className="flex-1">
                 <WelcomeLaptopIntro
                   introReady={introReady}
+                  isExploded={isExploded}
+                  onToggleExplode={handleToggleExplode}
                   onReplayIntro={handleReplayIntro}
                 />
                 <HeroSection />
@@ -111,7 +165,8 @@ export default function App() {
             <CommandPaletteModal />
           </div>
         </SmoothScrollProvider>
-      </MotionConfig>
-    </FramerMotionConfig>
+        </MotionConfig>
+      </FramerMotionConfig>
+    </PortfolioErrorBoundary>
   );
 }

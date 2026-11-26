@@ -55,9 +55,9 @@ const QUICK_COMMANDS = ["help", "projects", "skills", "resume", "contact"];
 
 const HERO_BENCHMARKS = [
   {
-    index: "01 · National Award",
-    metric: "1st Place — VisioNEX 2026",
-    detail: "IIT Inter-School Domain Winner",
+    index: "01 · National Podium",
+    metric: "2nd Runner Up — VisioNEX",
+    detail: "IIT Inter-School Hackathon 2026",
   },
   {
     index: "02 · Open-Source Output",
@@ -104,7 +104,11 @@ export function HeroSection() {
   }, [logs, rightTab]);
 
   const handleCopyEmail = () => {
-    void navigator.clipboard.writeText(SOCIAL_LINKS.email);
+    try {
+      void navigator.clipboard?.writeText(SOCIAL_LINKS.email)?.catch?.(() => {});
+    } catch {
+      // Clipboard blocked in restricted context
+    }
     spatialAudio.play("click");
     setCopiedEmail(true);
     window.setTimeout(() => setCopiedEmail(false), 2200);
@@ -445,7 +449,7 @@ export function HeroSection() {
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-semibold text-emerald-700">
                       <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                      VisioNEX Winner
+                      VisioNEX 2nd Runner Up
                     </span>
                   </div>
 

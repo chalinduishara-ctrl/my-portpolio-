@@ -6,7 +6,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { ArrowDown, FileText, RotateCcw, Sparkles } from "lucide-react";
+import { ArrowDown, FileText, Layers, RotateCcw, Sparkles } from "lucide-react";
 import { PROFILE } from "../data/portfolioData";
 import { spatialAudio } from "../core/spatialAudio";
 import { synapticBridge } from "../core/synapticReconciler";
@@ -14,6 +14,8 @@ import { smoothScrollTo } from "./SmoothScrollProvider";
 
 interface WelcomeLaptopIntroProps {
   introReady?: boolean;
+  isExploded?: boolean;
+  onToggleExplode?: () => void;
   onReplayIntro?: () => void;
 }
 
@@ -25,6 +27,8 @@ interface WelcomeLaptopIntroProps {
  */
 export function WelcomeLaptopIntro({
   introReady = true,
+  isExploded = false,
+  onToggleExplode,
   onReplayIntro,
 }: WelcomeLaptopIntroProps) {
   const stageRef = useRef<HTMLElement>(null);
@@ -92,7 +96,9 @@ export function WelcomeLaptopIntro({
         {/* 1. Immediate Arrival Welcome Animation */}
         <motion.div
           style={{ opacity: welcomeOpacity, y: welcomeY }}
-          className="relative z-20 mx-auto flex max-w-3xl flex-col items-center text-center"
+          className={`relative z-20 mx-auto flex max-w-3xl flex-col items-center text-center ${
+            prefersReducedMotion || introReady ? "visible" : "invisible"
+          }`}
         >
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
@@ -101,7 +107,7 @@ export function WelcomeLaptopIntro({
                 ? { opacity: 1, y: 0 }
                 : { opacity: 0, y: 14 }
             }
-            transition={{ duration: 0.65, delay: introReady ? 0.12 : 0, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: introReady ? 0.65 : 0.02, delay: introReady ? 0.12 : 0, ease: [0.16, 1, 0.3, 1] }}
             className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.18em] sm:tracking-[0.22em] text-[#0F766E] uppercase"
           >
             <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -120,7 +126,7 @@ export function WelcomeLaptopIntro({
                 : { opacity: 0, y: 20, scale: 0.98 }
             }
             transition={{
-              duration: 0.78,
+              duration: introReady ? 0.78 : 0.02,
               delay: introReady ? 0.22 : 0,
               ease: [0.16, 1, 0.3, 1],
             }}
@@ -142,7 +148,7 @@ export function WelcomeLaptopIntro({
                 : { opacity: 0, y: 14 }
             }
             transition={{
-              duration: 0.68,
+              duration: introReady ? 0.68 : 0.02,
               delay: introReady ? 0.34 : 0,
               ease: [0.16, 1, 0.3, 1],
             }}
@@ -173,8 +179,12 @@ export function WelcomeLaptopIntro({
               ? { opacity: 1, y: 0 }
               : { opacity: 0, y: 12 }
           }
-          transition={{ duration: 0.65, delay: introReady ? 0.44 : 0 }}
-          className="relative z-20 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-2"
+          transition={{ duration: introReady ? 0.65 : 0.02, delay: introReady ? 0.44 : 0 }}
+          className={`relative z-20 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-2 ${
+            prefersReducedMotion || introReady
+              ? "pointer-events-auto visible"
+              : "pointer-events-none invisible"
+          }`}
         >
           {!isOpenEnough ? (
             <button
@@ -218,6 +228,27 @@ export function WelcomeLaptopIntro({
           >
             <span>Skip Intro ↓</span>
           </button>
+
+          {!prefersReducedMotion && onToggleExplode && (
+            <button
+              type="button"
+              onClick={() => {
+                spatialAudio.play("modal");
+                onToggleExplode();
+              }}
+              aria-pressed={isExploded}
+              aria-label={isExploded ? "Assemble laptop layers" : "Explode internal 3D core"}
+              title={isExploded ? "Assemble laptop layers" : "Explode internal 3D core"}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 sm:py-2.5 font-mono text-[11px] font-semibold whitespace-nowrap backdrop-blur-[4px] transition-colors ${
+                isExploded
+                  ? "border-[#0D9488] bg-[#0D9488] text-white shadow-[0_6px_18px_rgba(13,148,136,0.28)]"
+                  : "border-teal-500/35 bg-white/65 text-slate-800 hover:border-[#0D9488] hover:text-[#0F766E]"
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isExploded ? "Assemble" : "X-Ray Core"}</span>
+            </button>
+          )}
 
           {!prefersReducedMotion && onReplayIntro && (
             <button

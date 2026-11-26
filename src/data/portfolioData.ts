@@ -84,10 +84,10 @@ export const SOCIAL_LINKS = {
 } as const;
 
 export const PROFILE = {
-  fullName: "ISHARA KALAHANSA HATHURUSINGHE",
-  shortName: "M.L.C.I.K. Hathurusinghe",
-  displayName: "Ishara Hathurusinghe",
-  handle: "ishara@portfolio",
+  fullName: "KALAHANSA HATHURUSINGHE",
+  shortName: "Kalahansa Hathurusinghe",
+  displayName: "Kalahansa Hathurusinghe",
+  handle: "kalahansa@portfolio",
   role: "Full-Stack, Flutter & AI Systems Engineer",
   availability: "Open to Software, Flutter & AI Engineering Roles · Remote Ready",
   school: "Saranath National College",
@@ -96,7 +96,7 @@ export const PROFILE = {
   leadership: ["President of Maths Club", "School Prefect"],
   targetUniversity: "University of Moratuwa",
   targetDegree: "Computer Science & Engineering / AI",
-  award: "1st Place in Domain — VisioNEX Hackathon 2026 (IIT)",
+  award: "2nd Runner Up — VisioNEX Hackathon 2026 (IIT)",
   location: "Sri Lanka",
   email: SOCIAL_LINKS.email,
   github: SOCIAL_LINKS.github,
@@ -110,17 +110,17 @@ export const PROJECTS: PortfolioProject[] = [
     title: "Nature Travels (Heritage Guard)",
     subtitle: "Flutter · Dart · 100+ Sri Lanka Hubs",
     category: "Mobile / Flutter",
-    status: "1st Place IIT",
+    status: "2nd Runner Up · IIT",
     year: "2026",
-    impactHighlight: "VisioNEX 2026 1st Place Winner",
+    impactHighlight: "VisioNEX 2026 2nd Runner Up",
     summary:
-      "Award-winning Flutter mobile application uniting 100+ Sri Lankan eco-heritage sites, interactive map discovery, community echo feeds, and authenticated field uploads.",
+      "VisioNEX 2026 2nd Runner Up Flutter mobile application uniting 100+ Sri Lankan eco-heritage sites, interactive map discovery, community echo feeds, and authenticated field uploads.",
     architectureBreakdown:
       "Modular 11-file Dart architecture inside /lib combining Flutter client views (SriLanka100Hubs, MapSpotsPage, CommunityEchoPage, LiveProfilePage) with Firebase Auth, Cloudflare R2 media storage, and MariaDB synchronization.",
     commandPreview: "lib/sri_lanka_100_hubs.dart -> runApp(NatureTravelsApp())",
     techStack: ["Flutter", "Dart", "Firebase Auth", "Cloudflare R2", "MariaDB"],
     metrics: [
-      { label: "Recognition", value: "1st Place IIT" },
+      { label: "Recognition", value: "2nd Runner Up" },
       { label: "Coverage", value: "100+ Hubs" },
       { label: "Media Pipeline", value: "Cloudflare R2" },
     ],
@@ -451,14 +451,14 @@ export const HUB_3D_CARDS: HubCardItem[] = [
   {
     id: "flutter",
     index: "01",
-    tag: "VisioNEX 2026 Winner",
+    tag: "VisioNEX 2nd Runner Up",
     title: "Nature Travels App",
     subtitle: "Flutter · Dart · 100+ Hubs",
     summary:
-      "1st Place VisioNEX 2026 Flutter ecosystem connecting 100+ Sri Lanka nature hubs, interactive map spots, and Cloudflare R2 media sync.",
+      "VisioNEX 2026 2nd Runner Up Flutter ecosystem connecting 100+ Sri Lanka nature hubs, interactive map spots, and Cloudflare R2 media sync.",
     metrics: [
       { label: "MODULES", value: "11+ Dart Files" },
-      { label: "AWARD", value: "1st Place IIT" },
+      { label: "AWARD", value: "2nd Runner Up" },
     ],
     projectSlug: "nature-travels-heritage-guard",
   },
@@ -546,7 +546,7 @@ export const SKILLS: SkillItem[] = [
     name: "Flutter & Dart",
     category: "Mobile Systems",
     tier: "Production",
-    context: "1st Place VisioNEX 2026 app (Nature Travels) backed by Firebase Auth, R2, and MariaDB.",
+    context: "VisioNEX 2026 2nd Runner Up app (Nature Travels) backed by Firebase Auth, R2, and MariaDB.",
     projectSlug: "nature-travels-heritage-guard",
   },
   {
@@ -623,7 +623,7 @@ export const CAPABILITY_DOMAINS: Record<string, CapabilityProofItem[]> = {
     {
       name: "Flutter & Dart State Architecture",
       tier: "Production",
-      evidence: "VisioNEX 2026 1st Place Nature Travels (11+ Dart modules)",
+      evidence: "VisioNEX 2026 2nd Runner Up Nature Travels (11+ Dart modules)",
       projectSlug: "nature-travels-heritage-guard",
     },
     {
@@ -702,11 +702,11 @@ export const CAPABILITY_DOMAINS: Record<string, CapabilityProofItem[]> = {
 export const TIMELINE: TimelineItem[] = [
   {
     year: "2026",
-    title: "1st Place in Domain — VisioNEX Hackathon",
+    title: "2nd Runner Up — VisioNEX Hackathon",
     organization: "Informatics Institute of Technology (IIT)",
-    category: "National Award",
+    category: "National Podium",
     description:
-      "Led engineering of Nature Travels (Heritage Guard), beating inter-school finalists with a complete Flutter, Firebase Auth, Cloudflare R2, and MariaDB system.",
+      "Led engineering of Nature Travels (Heritage Guard), earning 2nd Runner Up at IIT with a complete Flutter, Firebase Auth, Cloudflare R2, and MariaDB system.",
   },
   {
     year: "2025 — 2026",

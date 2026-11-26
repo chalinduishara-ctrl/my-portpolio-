@@ -116,6 +116,11 @@ class SynapticReconciler {
         this.worker.postMessage({ type: "INIT_SAB", buffer: this.sharedBuffer });
       }
 
+      this.worker.onerror = (err) => {
+        err.preventDefault?.();
+        this.worker = null;
+      };
+
       this.worker.onmessage = (event: MessageEvent) => {
         const data = event.data;
         if (data?.type === "SYNAPSE_ACK") {
@@ -266,12 +271,16 @@ class SynapticReconciler {
     // Throttle Worker sync to ~30Hz
     if (this.worker && now - this.lastWorkerDispatch > 32) {
       this.lastWorkerDispatch = now;
-      this.worker.postMessage({
-        type: "TICK",
-        x: normX,
-        y: normY,
-        velocity,
-      });
+      try {
+        this.worker.postMessage({
+          type: "TICK",
+          x: normX,
+          y: normY,
+          velocity,
+        });
+      } catch {
+        this.worker = null;
+      }
     }
   };
 

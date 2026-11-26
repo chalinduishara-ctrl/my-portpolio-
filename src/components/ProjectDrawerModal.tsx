@@ -48,7 +48,11 @@ export function ProjectDrawerModal() {
 
   const handleCopyCode = () => {
     if (!project?.files[selectedFileIndex]) return;
-    void navigator.clipboard.writeText(project.files[selectedFileIndex].code);
+    try {
+      void navigator.clipboard?.writeText(project.files[selectedFileIndex].code)?.catch?.(() => {});
+    } catch {
+      // Clipboard blocked in restricted context
+    }
     spatialAudio.play("click");
     setCopiedCode(true);
     setTimeout(() => setCopiedCode(false), 2000);

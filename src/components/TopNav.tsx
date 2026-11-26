@@ -37,9 +37,13 @@ export function TopNav({ introReady = true }: { introReady?: boolean }) {
         opacity: introReady ? 1 : 0,
         y: introReady ? 0 : -18,
       }}
-      transition={{ duration: 0.6, delay: introReady ? 0.16 : 0, ease: [0.16, 1, 0.3, 1] }}
+      transition={{
+        duration: introReady ? 0.6 : 0.02,
+        delay: introReady ? 0.16 : 0,
+        ease: [0.16, 1, 0.3, 1],
+      }}
       className={`no-print fixed top-2.5 sm:top-3 right-0 left-0 z-40 mx-auto w-full max-w-6xl px-3 sm:px-6 ${
-        introReady ? "pointer-events-auto" : "pointer-events-none"
+        introReady ? "pointer-events-auto visible" : "pointer-events-none invisible"
       }`}
     >
       <div

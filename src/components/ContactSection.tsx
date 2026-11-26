@@ -52,7 +52,11 @@ export function ContactSection() {
   const [copiedDispatch, setCopiedDispatch] = useState(false);
 
   const handleCopyEmail = () => {
-    void navigator.clipboard.writeText(SOCIAL_LINKS.email);
+    try {
+      void navigator.clipboard?.writeText(SOCIAL_LINKS.email)?.catch?.(() => {});
+    } catch {
+      // Clipboard blocked in restricted context
+    }
     spatialAudio.play("click");
     setCopiedEmail(true);
     window.setTimeout(() => setCopiedEmail(false), 2400);
@@ -70,7 +74,7 @@ export function ContactSection() {
       cleanSubject
     )}&body=${encodeURIComponent(bodyText)}`;
     const whatsappHref = `${SOCIAL_LINKS.whatsapp}?text=${encodeURIComponent(
-      `Hi Ishara,\n${cleanSubject}\n\n${bodyText}`
+      `Hi Kalahansa,\n${cleanSubject}\n\n${bodyText}`
     )}`;
 
     setDispatchReceipt({
@@ -91,7 +95,11 @@ export function ContactSection() {
 
   const handleCopyDispatch = () => {
     if (!dispatchReceipt) return;
-    void navigator.clipboard.writeText(dispatchReceipt.formattedSummary);
+    try {
+      void navigator.clipboard?.writeText(dispatchReceipt.formattedSummary)?.catch?.(() => {});
+    } catch {
+      // Clipboard blocked in restricted context
+    }
     spatialAudio.play("click");
     setCopiedDispatch(true);
     window.setTimeout(() => setCopiedDispatch(false), 2200);

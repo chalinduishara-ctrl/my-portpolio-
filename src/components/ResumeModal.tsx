@@ -25,7 +25,7 @@ SUMMARY
 ${PROFILE.bio}
 
 RECOGNITION & LEADERSHIP
-- 1st Place in Domain — VisioNEX Hackathon 2026 (Informatics Institute of Technology)
+- 2nd Runner Up — VisioNEX Hackathon 2026 (Informatics Institute of Technology)
 - President of Maths Club & School Prefect — Saranath National College
 - GCE A/L Scholar: Combined Maths, Physics, ICT | Target: University of Moratuwa (CSE / AI)
 
@@ -56,7 +56,11 @@ export function ResumeModal() {
   }, [resumeModalOpen]);
 
   const handleCopyPlainText = () => {
-    void navigator.clipboard.writeText(PLAIN_TEXT_RESUME);
+    try {
+      void navigator.clipboard?.writeText(PLAIN_TEXT_RESUME)?.catch?.(() => {});
+    } catch {
+      // Clipboard blocked in restricted context
+    }
     spatialAudio.play("click");
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2200);

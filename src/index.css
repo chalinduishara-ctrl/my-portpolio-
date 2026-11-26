@@ -101,6 +101,34 @@
   -webkit-backdrop-filter: blur(4px) saturate(195%);
 }
 
+/* Solid-backed studio card surfaces for Chromium preserve-3d (no backdrop-filter flicker) */
+.quantum-3d-cyan {
+  background: linear-gradient(
+    145deg,
+    rgba(236, 254, 255, 0.96) 0%,
+    rgba(240, 253, 250, 0.95) 52%,
+    rgba(239, 246, 255, 0.96) 100%
+  );
+}
+
+.quantum-3d-emerald {
+  background: linear-gradient(
+    145deg,
+    rgba(236, 253, 245, 0.96) 0%,
+    rgba(240, 253, 244, 0.95) 52%,
+    rgba(240, 253, 250, 0.96) 100%
+  );
+}
+
+.quantum-3d-cobalt {
+  background: linear-gradient(
+    145deg,
+    rgba(239, 246, 255, 0.96) 0%,
+    rgba(240, 249, 255, 0.95) 52%,
+    rgba(236, 254, 255, 0.96) 100%
+  );
+}
+
 .quantum-glass-nav {
   background: linear-gradient(
     90deg,

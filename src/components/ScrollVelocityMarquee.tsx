@@ -12,7 +12,7 @@ import {
 
 const STREAM_TOKENS = [
   "Full-Stack & API Systems",
-  "VisioNEX 2026 1st Place",
+  "VisioNEX 2026 2nd Runner Up",
   "Flutter & Dart Mobile",
   "Local Qwen 32B / QLoRA",
   "Node.js · MariaDB · Cloudflare R2",

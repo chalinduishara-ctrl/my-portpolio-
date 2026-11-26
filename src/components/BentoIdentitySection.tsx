@@ -32,10 +32,10 @@ export function BentoIdentitySection() {
                 National Recognition · 2026
               </p>
               <h3 className="mt-1.5 text-lg font-semibold text-slate-950">
-                1st Place in Domain — VisioNEX Hackathon
+                2nd Runner Up — VisioNEX Hackathon
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-slate-800 font-medium">
-                Awarded 1st Place at the VisioNEX Inter-School Hackathon organized by{" "}
+                Awarded 2nd Runner Up at the VisioNEX Inter-School Hackathon organized by{" "}
                 <strong className="font-semibold text-slate-950">IIT</strong> for{" "}
                 <em>Nature Travels (Heritage Guard)</em> — an end-to-end Flutter,
                 Firebase Auth, Cloudflare R2 &amp; MariaDB platform.

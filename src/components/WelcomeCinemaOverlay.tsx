@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { PROFILE } from "../data/portfolioData";
 import { spatialAudio } from "../core/spatialAudio";
@@ -15,9 +15,9 @@ interface WelcomeCinemaOverlayProps {
 
 /**
  * WelcomeCinemaOverlay
- * Minimalist, transparent 4-second studio framing around the LIVE 3D laptop.
- * Keeps the entire center viewport unobstructed so the laptop's entrance,
- * weighted lid opening, aurora screen boot, and slow magnetic close shine
+ * Minimalist, transparent studio framing around the LIVE 3D laptop.
+ * Keeps the entire center viewport unobstructed so the modular silicon assembly,
+ * holographic calibration sweep, lid boot, and magnetic settle shine
  * before handing directly off to the #welcome screen.
  */
 export function WelcomeCinemaOverlay({
@@ -28,6 +28,7 @@ export function WelcomeCinemaOverlay({
   onSkip,
 }: WelcomeCinemaOverlayProps) {
   const prefersReducedMotion = useReducedMotion();
+  const [stageLabel, setStageLabel] = useState("01 // MODULAR SILICON ASSEMBLY");
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -35,13 +36,27 @@ export function WelcomeCinemaOverlay({
       return;
     }
 
+    setStageLabel("01 // ORBITAL HARDWARE FABRICATION");
+
+    const stage2Timer = window.setTimeout(() => {
+      setStageLabel("02 // DUAL-AXIS HOLOGRAPHIC CALIBRATION");
+    }, 3000);
+
+    const stage3Timer = window.setTimeout(() => {
+      setStageLabel("03 // QUANTUM NEURAL BOOT");
+    }, 4650);
+
+    const stage4Timer = window.setTimeout(() => {
+      setStageLabel("04 // STUDIO READY");
+    }, 6150);
+
     const connectTimer = window.setTimeout(() => {
       onBeginConnect();
-    }, 3800);
+    }, 7050);
 
     const completeTimer = window.setTimeout(() => {
       onComplete();
-    }, 4500);
+    }, 7750);
 
     const onWheelOrTouch = () => {
       onSkip();
@@ -51,6 +66,9 @@ export function WelcomeCinemaOverlay({
     window.addEventListener("touchmove", onWheelOrTouch, { passive: true, once: true });
 
     return () => {
+      window.clearTimeout(stage2Timer);
+      window.clearTimeout(stage3Timer);
+      window.clearTimeout(stage4Timer);
       window.clearTimeout(connectTimer);
       window.clearTimeout(completeTimer);
       window.removeEventListener("wheel", onWheelOrTouch);
@@ -94,7 +112,7 @@ export function WelcomeCinemaOverlay({
     if (phase !== "connecting") return;
     const t = window.setTimeout(() => {
       onComplete();
-    }, 850);
+    }, 750);
     return () => window.clearTimeout(t);
   }, [phase, onComplete]);
 
@@ -130,6 +148,9 @@ export function WelcomeCinemaOverlay({
             Applied AI
           </span>
         </h2>
+        <p className="mt-1.5 font-mono text-[9.5px] font-medium tracking-[0.22em] text-slate-500 uppercase sm:text-[10px]">
+          {stageLabel}
+        </p>
       </motion.div>
 
       {/* Open Center Stage — 100% unobstructed view of the live 3D laptop */}
@@ -146,7 +167,7 @@ export function WelcomeCinemaOverlay({
           <motion.div
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
-            transition={{ duration: 3.75, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 7.0, ease: [0.22, 1, 0.36, 1] }}
             className="h-full w-full origin-left bg-gradient-to-r from-[#0D9488] via-emerald-500 to-sky-500"
           />
         </div>

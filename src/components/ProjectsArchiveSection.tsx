@@ -75,7 +75,11 @@ export function ProjectsArchiveSection() {
   }, [activeTab, query]);
 
   const handleCopyCommand = (slug: string, command: string) => {
-    void navigator.clipboard.writeText(command);
+    try {
+      void navigator.clipboard?.writeText(command)?.catch?.(() => {});
+    } catch {
+      // Clipboard blocked in restricted context
+    }
     spatialAudio.play("click");
     setCopiedSlug(slug);
     window.setTimeout(() => {

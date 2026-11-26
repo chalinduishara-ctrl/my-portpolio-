@@ -22,6 +22,10 @@ import { HUB_3D_CARDS, type HubCardItem } from "../data/portfolioData";
 import { quantumKernel } from "../core/quantumKernel";
 import { synapticBridge } from "../core/synapticReconciler";
 import { spatialAudio } from "../core/spatialAudio";
+import {
+  computeActiveRingIndex,
+  shortestAngleDeltaDeg,
+} from "../utils/transformMath";
 import { QuantumGlassContainer } from "./QuantumGlassContainer";
 import { smoothScrollTo } from "./SmoothScrollProvider";
 
@@ -81,36 +85,43 @@ export function Portfolio3DHub() {
     return () => window.removeEventListener("resize", updateRadius);
   }, []);
 
-  // 60FPS GPU 3D Ring Loop with Smooth Spring Snap Target
+  // 60FPS Delta-Time Normalized GPU 3D Ring Loop with Smooth Spring Snap Target
   useEffect(() => {
     let rafId = 0;
+    let lastTime = performance.now();
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const updateRing = () => {
+    const updateRing = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      lastTime = now;
+
       if (!isDraggingRef.current) {
         if (targetRotationRef.current !== null) {
           const diff = targetRotationRef.current - rotationRef.current;
-          rotationRef.current += diff * 0.14;
-          if (Math.abs(diff) < 0.08) {
+          const alpha = 1 - Math.exp(-9.5 * dt);
+          rotationRef.current += diff * alpha;
+          if (Math.abs(diff) < 0.05) {
             rotationRef.current = targetRotationRef.current;
             targetRotationRef.current = null;
           }
         } else if (Math.abs(velocityRef.current) > 0.01) {
-          rotationRef.current += velocityRef.current;
-          velocityRef.current *= 0.935;
+          rotationRef.current += velocityRef.current * (dt * 60);
+          velocityRef.current *= Math.pow(0.035, dt);
+          if (Math.abs(velocityRef.current) < 0.015) {
+            velocityRef.current = 0;
+          }
         } else if (autoSpin && !prefersReducedMotion) {
-          rotationRef.current -= 0.15;
+          rotationRef.current -= 9.5 * dt;
         }
       }
 
       if (ringRef.current) {
-        ringRef.current.style.transform = `translateZ(${-radius}px) rotateY(${rotationRef.current.toFixed(2)}deg)`;
+        ringRef.current.style.transform = `translate3d(0, 0, ${-radius}px) rotateY(${rotationRef.current.toFixed(3)}deg)`;
       }
 
-      const normalized = ((-rotationRef.current % 360) + 360) % 360;
-      const currentIdx = Math.round(normalized / angleStep) % cardCount;
+      const currentIdx = computeActiveRingIndex(rotationRef.current, cardCount);
       setActiveIndex((prev) => (prev !== currentIdx ? currentIdx : prev));
 
       rafId = requestAnimationFrame(updateRing);
@@ -118,7 +129,7 @@ export function Portfolio3DHub() {
 
     rafId = requestAnimationFrame(updateRing);
     return () => cancelAnimationFrame(rafId);
-  }, [autoSpin, radius, angleStep, cardCount]);
+  }, [autoSpin, radius, cardCount]);
 
   const rotateByStep = useCallback(
     (direction: 1 | -1) => {
@@ -140,15 +151,11 @@ export function Portfolio3DHub() {
       spatialAudio.play("click");
       quantumKernel.triggerPulse(0.65, 0.5, 0.5);
 
-      const desiredMod = (-idx * angleStep) % 360;
       const current = rotationRef.current;
-      const currentMod = current % 360;
-      let delta = desiredMod - currentMod;
-      if (delta > 180) delta -= 360;
-      if (delta < -180) delta += 360;
+      const delta = shortestAngleDeltaDeg(current, idx, cardCount);
       targetRotationRef.current = current + delta;
     },
-    [angleStep]
+    [cardCount]
   );
 
   const handleMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
@@ -317,13 +324,13 @@ export function Portfolio3DHub() {
           perspective: "1300px",
           touchAction: "pan-y",
         }}
-        className="relative flex h-[395px] xs:h-[420px] sm:h-[455px] w-full cursor-grab items-center justify-center overflow-hidden rounded-2xl border border-teal-600/30 bg-teal-50/20 backdrop-blur-[3px] select-none active:cursor-grabbing"
+        className="relative flex h-[395px] xs:h-[420px] sm:h-[455px] w-full cursor-grab items-center justify-center overflow-hidden rounded-2xl border border-teal-600/30 bg-teal-50/35 select-none active:cursor-grabbing"
       >
         <div
           ref={ringRef}
           style={{
             transformStyle: "preserve-3d",
-            transform: `translateZ(${-radius}px) rotateY(0deg)`,
+            transform: `translate3d(0, 0, ${-radius}px) rotateY(0deg)`,
           }}
           className="relative h-[315px] w-[232px] xs:h-[335px] xs:w-[260px] sm:h-[360px] sm:w-[300px] will-change-transform"
         >
@@ -332,23 +339,24 @@ export function Portfolio3DHub() {
             const isFront = idx === activeIndex;
             const glassTone =
               idx % 3 === 0
-                ? "quantum-glass-emerald"
+                ? "quantum-3d-emerald"
                 : idx % 3 === 1
-                  ? "quantum-glass-cobalt"
-                  : "quantum-glass-cyan";
+                  ? "quantum-3d-cobalt"
+                  : "quantum-3d-cyan";
             return (
               <div
                 key={card.id}
                 onClick={() => handleCardAction(card)}
                 onMouseEnter={() => spatialAudio.play("hover")}
                 style={{
-                  transform: `rotateY(${cardAngle}deg) translateZ(${radius}px)`,
-                  backfaceVisibility: "visible",
+                  transform: `rotateY(${cardAngle}deg) translate3d(0, 0, ${radius}px)`,
+                  backfaceVisibility: "hidden",
+                  WebkitBackfaceVisibility: "hidden",
                 }}
-                className={`${glassTone} absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border p-3 xs:p-4 sm:p-5 shadow-[0_20px_54px_rgba(15,23,42,0.1)] transition-all duration-300 ${
+                className={`${glassTone} absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border p-3 xs:p-4 sm:p-5 transition-[border-color,opacity] duration-200 ${
                   isFront
-                    ? "border-[#0D9488]/60 opacity-100 shadow-[0_24px_60px_rgba(13,148,136,0.16)]"
-                    : "border-slate-900/12 opacity-85 hover:border-[#0D9488]/40 hover:opacity-100"
+                    ? "border-[#0D9488]/70 opacity-100 shadow-[0_20px_52px_rgba(13,148,136,0.16)]"
+                    : "border-slate-900/15 opacity-90 shadow-[0_14px_38px_rgba(15,23,42,0.08)] hover:border-[#0D9488]/45 hover:opacity-100"
                 }`}
               >
                 <span
@@ -361,7 +369,7 @@ export function Portfolio3DHub() {
                     <span className="truncate font-mono text-[10px] xs:text-[11px] font-semibold text-[#0F766E]">
                       {card.index} · {card.tag}
                     </span>
-                    <span className="flex h-7 w-7 xs:h-8 xs:w-8 shrink-0 items-center justify-center rounded-xl border border-slate-900/10 bg-white/80">
+                    <span className="flex h-7 w-7 xs:h-8 xs:w-8 shrink-0 items-center justify-center rounded-xl border border-slate-900/10 bg-white/85">
                       <HubCardIcon id={card.id} />
                     </span>
                   </div>
@@ -382,7 +390,7 @@ export function Portfolio3DHub() {
                     {card.metrics.map((m) => (
                       <div
                         key={m.label}
-                        className="min-w-0 rounded-xl border border-sky-500/35 bg-white/45 p-2 sm:p-2.5 backdrop-blur-[3px]"
+                        className="min-w-0 rounded-xl border border-sky-500/35 bg-white/75 p-2 sm:p-2.5"
                       >
                         <div className="truncate font-mono text-[8.5px] sm:text-[9px] font-bold text-slate-800 uppercase">
                           {m.label}

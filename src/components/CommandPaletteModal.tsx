@@ -227,7 +227,11 @@ export function CommandPaletteModal() {
         keywords: "copy email mail clipboard",
         icon: Copy,
         run: () => {
-          void navigator.clipboard.writeText(SOCIAL_LINKS.email);
+          try {
+            void navigator.clipboard?.writeText(SOCIAL_LINKS.email)?.catch?.(() => {});
+          } catch {
+            // Clipboard blocked in restricted context
+          }
           setCopiedNotice(true);
           window.setTimeout(() => {
             setCopiedNotice(false);

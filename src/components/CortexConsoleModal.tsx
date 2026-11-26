@@ -27,8 +27,8 @@ interface ChatMessage {
 }
 
 const QUICK_AI_PROMPTS = [
-  "Why hire Ishara?",
-  "Nature Travels (1st Place)",
+  "Why hire Kalahansa?",
+  "Nature Travels (VisioNEX)",
   "Backend & AI Stack",
   "How to contact / CV?",
 ];
@@ -43,8 +43,8 @@ function generateCortexReply(query: string): { text: string; code: string } {
     q.includes("candidate")
   ) {
     return {
-      text: `Why hire M.L.C. Ishara Kalahansa Hathurusinghe?\n\n• Proven Hackathon Winner: 1st Place at VisioNEX 2026 (IIT) leading full-stack Flutter + geospatial backend delivery.\n• Full-Stack Ownership: Ships mobile apps (Dart/Flutter), real-time Node/Express + Socket.io APIs, local AI pipelines (Ollama Qwen 32B QLoRA), and OS utilities.\n• Leadership & Academic Rigor: President of Maths Club & School Prefect at Saranath National College (Combined Maths, Physics, ICT).`,
-      code: `Candidate: M.L.C. Ishara Kalahansa Hathurusinghe\nAvailability: Internships · Junior Full-Stack / Mobile / AI Roles\nLocation: Kuliyapitiya, Sri Lanka (Remote & On-site)`,
+      text: `Why hire Kalahansa Hathurusinghe?\n\n• Hackathon Podium Finisher: 2nd Runner Up at VisioNEX 2026 (IIT) leading full-stack Flutter + geospatial backend delivery.\n• Full-Stack Ownership: Ships mobile apps (Dart/Flutter), real-time Node/Express + Socket.io APIs, local AI pipelines (Ollama Qwen 32B QLoRA), and OS utilities.\n• Leadership & Academic Rigor: President of Maths Club & School Prefect at Saranath National College (Combined Maths, Physics, ICT).`,
+      code: `Candidate: Kalahansa Hathurusinghe\nAvailability: Internships · Junior Full-Stack / Mobile / AI Roles\nLocation: Kuliyapitiya, Sri Lanka (Remote & On-site)`,
     };
   }
 
@@ -55,7 +55,7 @@ function generateCortexReply(query: string): { text: string; code: string } {
     q.includes("heritage")
   ) {
     return {
-      text: `Nature Travels (Heritage Guard) is Ishara's VisioNEX 2026 1st Place Flutter & Dart mobile ecosystem.\n\n• Repository: chalinduishara-ctrl/nature-travels\n• Key Modules: sri_lanka_100_hubs.dart, map_spots_page.dart, community_echo_page.dart, live_profile_page.dart\n• Backend: nature-travels-backend REST API + Firebase Auth + Cloudflare R2 + MariaDB`,
+      text: `Nature Travels (Heritage Guard) is Kalahansa's VisioNEX 2026 2nd Runner Up Flutter & Dart mobile ecosystem.\n\n• Repository: chalinduishara-ctrl/nature-travels\n• Key Modules: sri_lanka_100_hubs.dart, map_spots_page.dart, community_echo_page.dart, live_profile_page.dart\n• Backend: nature-travels-backend REST API + Firebase Auth + Cloudflare R2 + MariaDB`,
       code: `// lib/sri_lanka_100_hubs.dart\nfinal hubs = await SriLankaHubsRepository.loadAll(count: 100);\nNavigator.push(context, MaterialPageRoute(builder: (_) => NatureHubPage(hubs)));`,
     };
   }
@@ -68,7 +68,7 @@ function generateCortexReply(query: string): { text: string; code: string } {
     q.includes("mariadb")
   ) {
     return {
-      text: `Backend & Real-Time APIs built by Ishara:\n\n• Nature Travels API: Express REST gateway integrating MariaDB, Firebase token verification, and Cloudflare R2 media uploads.\n• Core Backend & DashBurd: JWT-authenticated API paired with live Socket.io telemetry channels.\n• AI Backend Engine: High-concurrency FastAPI/Express SSE token-streaming router with sub-40ms queue dispatch.`,
+      text: `Backend & Real-Time APIs built by Kalahansa:\n\n• Nature Travels API: Express REST gateway integrating MariaDB, Firebase token verification, and Cloudflare R2 media uploads.\n• Core Backend & DashBurd: JWT-authenticated API paired with live Socket.io telemetry channels.\n• AI Backend Engine: High-concurrency FastAPI/Express SSE token-streaming router with sub-40ms queue dispatch.`,
       code: `app.use("/api/v1/spots", verifyFirebaseToken, spotsRouter);\nio.on("connection", (socket) => socket.join("telemetry-live"));`,
     };
   }
@@ -82,7 +82,7 @@ function generateCortexReply(query: string): { text: string; code: string } {
     q.includes("stack")
   ) {
     return {
-      text: `Ishara engineered Cortex AI (NetroCortex), Shadow AI, and the AI Backend Engine.\n\n• Cortex AI: 100% offline local Qwen 32B/14B studio via Ollama & 4-bit NF4 QLoRA quantization with PySide6 / Flet desktop UI.\n• Shadow AI: Autonomous multi-step reasoning assistant for developer workflows.\n• AI Backend: Production SSE & WebSocket token streaming server.`,
+      text: `Kalahansa engineered Cortex AI (NetroCortex), Shadow AI, and the AI Backend Engine.\n\n• Cortex AI: 100% offline local Qwen 32B/14B studio via Ollama & 4-bit NF4 QLoRA quantization with PySide6 / Flet desktop UI.\n• Shadow AI: Autonomous multi-step reasoning assistant for developer workflows.\n• AI Backend: Production SSE & WebSocket token streaming server.`,
       code: `const stream = await shadow.agent.execute({\n  model: "qwen-32b-q4",\n  mode: "local-autonomous"\n});`,
     };
   }
@@ -107,7 +107,7 @@ function generateCortexReply(query: string): { text: string; code: string } {
     q.includes("isha")
   ) {
     return {
-      text: `Ishara built two dedicated OS & telemetry utilities:\n\n1. System Resource Monitor: Real-time CPU core load, RAM allocation & 60 FPS hardware telemetry.\n2. Isha Cleaner & God-Mode v4.0: Automated temp cache purging, DPC latency trimming & Registry restore snapshots.`,
+      text: `Kalahansa built two dedicated OS & telemetry utilities:\n\n1. System Resource Monitor: Real-time CPU core load, RAM allocation & 60 FPS hardware telemetry.\n2. Isha Cleaner & God-Mode v4.0: Automated temp cache purging, DPC latency trimming & Registry restore snapshots.`,
       code: `monitor.watch({ cpu: true, memory: true, fps: 60 });\ncleaner.purgeCache({ deepScan: true, registryBackup: true });`,
     };
   }
@@ -121,13 +121,13 @@ function generateCortexReply(query: string): { text: string; code: string } {
     q.includes("resume")
   ) {
     return {
-      text: `Direct channels for M.L.C. Ishara Kalahansa Hathurusinghe:\n\n• Email: ${SOCIAL_LINKS.email}\n• WhatsApp: ${SOCIAL_LINKS.whatsappDisplay}\n• GitHub: github.com/chalinduishara-ctrl\n• Printable ATS CV: Click "Resume / CV" in the top bar (or press Ctrl+K → Open Resume / CV).`,
-      code: `{\n  "developer": "M.L.C.I.K. Hathurusinghe",\n  "email": "${SOCIAL_LINKS.email}",\n  "whatsapp": "${SOCIAL_LINKS.whatsappDisplay}"\n}`,
+      text: `Direct channels for Kalahansa Hathurusinghe:\n\n• Email: ${SOCIAL_LINKS.email}\n• WhatsApp: ${SOCIAL_LINKS.whatsappDisplay}\n• GitHub: github.com/chalinduishara-ctrl\n• Printable ATS CV: Click "Resume / CV" in the top bar (or press Ctrl+K → Open Resume / CV).`,
+      code: `{\n  "developer": "Kalahansa Hathurusinghe",\n  "email": "${SOCIAL_LINKS.email}",\n  "whatsapp": "${SOCIAL_LINKS.whatsappDisplay}"\n}`,
     };
   }
 
   return {
-    text: `Overview of M.L.C.I.K. Hathurusinghe's 8 Production Systems:\n\n1. Nature Travels (Heritage Guard) — VisioNEX 1st Place Flutter\n2. Cortex AI (NetroCortex) — Local Qwen 32B QLoRA\n3. Shadow AI — Autonomous Neural Agent\n4. AI Backend Engine — SSE Streaming Gateway\n5. Nature Travels API — Geospatial REST Backend\n6. Core Backend & DashBurd — JWT + Socket.io\n7. System Resource Monitor — 60 FPS Hardware Telemetry\n8. Isha Cleaner & God-Mode — OS & Registry Optimizer`,
+    text: `Overview of Kalahansa Hathurusinghe's 8 Production Systems:\n\n1. Nature Travels (Heritage Guard) — VisioNEX 2nd Runner Up Flutter\n2. Cortex AI (NetroCortex) — Local Qwen 32B QLoRA\n3. Shadow AI — Autonomous Neural Agent\n4. AI Backend Engine — SSE Streaming Gateway\n5. Nature Travels API — Geospatial REST Backend\n6. Core Backend & DashBurd — JWT + Socket.io\n7. System Resource Monitor — 60 FPS Hardware Telemetry\n8. Isha Cleaner & God-Mode — OS & Registry Optimizer`,
     code: `git clone https://github.com/chalinduishara-ctrl/nature-travels.git`,
   };
 }
@@ -148,7 +148,7 @@ export function CortexConsoleModal() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      text: "Portfolio AI Assistant ready. Ask about Ishara's availability, VisioNEX 1st-place Nature Travels app, backend APIs, local AI systems, or direct contact channels.",
+      text: "Portfolio AI Assistant ready. Ask about Kalahansa's availability, VisioNEX 2nd Runner Up Nature Travels app, backend APIs, local AI systems, or direct contact channels.",
       code: "// Select a quick prompt below or type any recruiter / technical question",
     },
   ]);
@@ -425,7 +425,7 @@ export function CortexConsoleModal() {
                       setMessages([
                         {
                           role: "assistant",
-                          text: "Conversation reset. Ask about Ishara's 8 production systems, Flutter apps, backend architecture, or hiring availability.",
+                          text: "Conversation reset. Ask about Kalahansa's 8 production systems, Flutter apps, backend architecture, or hiring availability.",
                         },
                       ])
                     }
