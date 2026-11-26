@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import {
+  animate,
   motion,
   useMotionValue,
   useReducedMotion,
@@ -10,6 +11,7 @@ import {
 import { Award, Bot, Code2, FolderGit2, Terminal } from "lucide-react";
 import { PROFILE, PROJECTS } from "../data/portfolioData";
 import { synapticBridge } from "../core/synapticReconciler";
+import type { IntroPhase } from "./WelcomeCinemaOverlay";
 
 interface KeyDef {
   label: string;
@@ -182,7 +184,13 @@ function clamp01(n: number) {
  * realistically with weighted hinge physics during the welcome scroll, and
  * gracefully orbits through architectural angles across the entire portfolio.
  */
-export function BackgroundLaptopStage() {
+export function BackgroundLaptopStage({
+  introPhase = "done",
+  introRunKey = 0,
+}: {
+  introPhase?: IntroPhase;
+  introRunKey?: number;
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [welcomeEnd, setWelcomeEnd] = useState(0.18);
   const [activeSection, setActiveSection] = useState<string>("welcome");
@@ -201,6 +209,15 @@ export function BackgroundLaptopStage() {
   const rawMouseY = useMotionValue(0);
   const mouseX = useSpring(rawMouseX, { stiffness: 75, damping: 24 });
   const mouseY = useSpring(rawMouseY, { stiffness: 75, damping: 24 });
+
+  // Intro 360° Turntable & Lid-Peek Choreography Deltas (additive over resting scroll values)
+  const introDeltaYawY = useMotionValue(0);
+  const introDeltaPitchX = useMotionValue(0);
+  const introDeltaRollZ = useMotionValue(0);
+  const introDeltaLidX = useMotionValue(0);
+  const introDeltaRigY = useMotionValue(0);
+  const introScaleMult = useMotionValue(1);
+  const introBootPower = useMotionValue(0);
 
   // Measure the exact ratio of the #welcome scroll runway vs full document scroll & viewport width
   useEffect(() => {
@@ -254,11 +271,120 @@ export function BackgroundLaptopStage() {
 
   // Track whether lid has passed opening threshold for camera LED dot
   useEffect(() => {
-    const unsub = smoothScroll.on("change", (v) => {
-      setLidIsOpen(prefersReducedMotion || v >= welcomeEnd * 0.25);
-    });
-    return () => unsub();
-  }, [smoothScroll, welcomeEnd, prefersReducedMotion]);
+    const syncLed = () => {
+      setLidIsOpen(
+        Boolean(
+          prefersReducedMotion ||
+            smoothScroll.get() >= welcomeEnd * 0.25 ||
+            introDeltaLidX.get() > 14
+        )
+      );
+    };
+    const unsub1 = smoothScroll.on("change", syncLed);
+    const unsub2 = introDeltaLidX.on("change", syncLed);
+    return () => {
+      unsub1();
+      unsub2();
+    };
+  }, [smoothScroll, introDeltaLidX, welcomeEnd, prefersReducedMotion]);
+
+  // Keynote 3.85s studio reveal on the live 3D laptop: razor-thin horizon rise -> camera swoop & lid open/boot -> slow magnetic close into #welcome
+  useEffect(() => {
+    if (prefersReducedMotion || introPhase === "done") {
+      introDeltaYawY.set(0);
+      introDeltaPitchX.set(0);
+      introDeltaRollZ.set(0);
+      introDeltaLidX.set(0);
+      introDeltaRigY.set(0);
+      introScaleMult.set(1);
+      introBootPower.set(0);
+      return;
+    }
+
+    if (introPhase === "playing") {
+      introDeltaYawY.set(-24);
+      introDeltaPitchX.set(14);
+      introDeltaRollZ.set(-2);
+      introDeltaLidX.set(0);
+      introDeltaRigY.set(18);
+      introScaleMult.set(0.86);
+      introBootPower.set(0);
+
+      // Total keynote reveal: 3.85s
+      // 0.00 -> 0.22 (0.85s): Sleek horizon-profile closed silhouette hovers in + catches rim light
+      // 0.22 -> 0.56 (1.30s): Camera swoops overhead while lid opens smoothly (+98°) & OLED/keyboard ignite
+      // 0.56 -> 1.00 (1.70s): Slow, poised magnetic close & settle directly into resting #welcome view
+      const total = 3.85;
+      const controls = [
+        animate(introDeltaYawY, [-24, -18, 16, 0], {
+          duration: total,
+          times: [0, 0.22, 0.58, 1],
+          ease: ["easeOut", "easeInOut", [0.22, 1, 0.36, 1]],
+        }),
+        animate(introDeltaLidX, [0, 0, 98, 94, 0], {
+          duration: total,
+          times: [0, 0.2, 0.48, 0.62, 1],
+          ease: ["linear", [0.22, 1, 0.36, 1], "linear", [0.42, 0, 0.16, 1]],
+        }),
+        animate(introDeltaPitchX, [14, 10, -12, -8, 0], {
+          duration: total,
+          times: [0, 0.2, 0.5, 0.72, 1],
+          ease: "easeInOut",
+        }),
+        animate(introDeltaRollZ, [-2, -1.5, 2, 0], {
+          duration: total,
+          times: [0, 0.22, 0.6, 1],
+          ease: "easeInOut",
+        }),
+        animate(introDeltaRigY, [18, 8, 34, 28, 0], {
+          duration: total,
+          times: [0, 0.22, 0.5, 0.68, 1],
+          ease: "easeInOut",
+        }),
+        animate(introScaleMult, [0.86, 0.98, 1.06, 1.04, 1], {
+          duration: total,
+          times: [0, 0.22, 0.5, 0.72, 1],
+          ease: "easeInOut",
+        }),
+        animate(introBootPower, [0, 0, 1, 1, 0.28, 0], {
+          duration: total,
+          times: [0, 0.24, 0.44, 0.66, 0.86, 1],
+          ease: "easeInOut",
+        }),
+      ];
+
+      return () => {
+        controls.forEach((c) => c.stop());
+      };
+    }
+
+    if (introPhase === "connecting") {
+      const easeOut = [0.22, 1, 0.36, 1] as const;
+      const controls = [
+        animate(introDeltaYawY, 0, { duration: 0.75, ease: easeOut }),
+        animate(introDeltaPitchX, 0, { duration: 0.75, ease: easeOut }),
+        animate(introDeltaRollZ, 0, { duration: 0.75, ease: easeOut }),
+        animate(introDeltaLidX, 0, { duration: 0.75, ease: easeOut }),
+        animate(introDeltaRigY, 0, { duration: 0.75, ease: easeOut }),
+        animate(introScaleMult, 1, { duration: 0.75, ease: easeOut }),
+        animate(introBootPower, 0, { duration: 0.45, ease: "easeOut" }),
+      ];
+      return () => {
+        controls.forEach((c) => c.stop());
+      };
+    }
+  }, [
+    introPhase,
+    introRunKey,
+    prefersReducedMotion,
+    introDeltaYawY,
+    introDeltaPitchX,
+    introDeltaRollZ,
+    introDeltaLidX,
+    introDeltaRigY,
+    introScaleMult,
+    introBootPower,
+  ]);
 
   // Normalized milestones calibrated to welcomeEnd -> 1.0
   const w08 = welcomeEnd * 0.08;
@@ -271,16 +397,20 @@ export function BackgroundLaptopStage() {
   const m4 = Math.min(0.98, w95 + (1 - w95) * 0.74);
   const m5 = Math.min(0.99, w95 + (1 - w95) * 0.88);
 
-  // Lid hinge angle: -178.5deg (physically shut flush) -> -74deg (ergonomic 106deg open)
-  const lidRotateX = useTransform(
+  // Lid hinge angle: -178.5deg (physically shut flush) -> -74deg (ergonomic 106deg open) + intro peek delta
+  const scrollLidRotateX = useTransform(
     smoothScroll,
     [0, w08, w24, w78, m2, m4, 1],
     prefersReducedMotion
       ? [-75, -75, -75, -75, -75, -75, -75]
       : [-178.5, -172, -138, -74, -72, -76, -78]
   );
+  const lidRotateX = useTransform(
+    [scrollLidRotateX, introDeltaLidX],
+    ([base, delta]: number[]) => base + delta
+  );
 
-  // Entire chassis horizontal pitch (desk plane angle) + subtle cursor pitch
+  // Entire chassis horizontal pitch (desk plane angle) + cursor pitch + intro showcase delta
   const scrollPitchX = useTransform(
     smoothScroll,
     [0, w08, w78, m1, m2, m3, m4, m5, 1],
@@ -289,11 +419,12 @@ export function BackgroundLaptopStage() {
       : [65, 64, 59, 58, 63, 66, 57, 61, 59]
   );
   const chassisPitchX = useTransform(
-    [scrollPitchX, mouseY],
-    ([base, my]: number[]) => base + (prefersReducedMotion ? 0 : my * -2.6)
+    [scrollPitchX, mouseY, introDeltaPitchX],
+    ([base, my, delta]: number[]) =>
+      base + (prefersReducedMotion ? 0 : my * -2.6) + delta
   );
 
-  // Smooth orbital yaw across the entire page + cursor parallax
+  // Smooth orbital yaw across the entire page + cursor parallax + 360° intro turntable delta
   const scrollYawY = useTransform(
     smoothScroll,
     [0, w08, w78, m1, m2, m3, m4, m5, 1],
@@ -302,15 +433,20 @@ export function BackgroundLaptopStage() {
       : [-15, -13, 8, -18, 17, -14, 24, -15, 0]
   );
   const rigRotateY = useTransform(
-    [scrollYawY, mouseX],
-    ([base, mx]: number[]) => base + (prefersReducedMotion ? 0 : mx * 5.2)
+    [scrollYawY, mouseX, introDeltaYawY],
+    ([base, mx, delta]: number[]) =>
+      base + (prefersReducedMotion ? 0 : mx * 5.2) + delta
   );
 
-  // Subtle roll tilt for realistic 3-axis camera feel
-  const rigRotateZ = useTransform(
+  // Subtle roll tilt for realistic 3-axis camera feel + intro banking delta
+  const scrollRotateZ = useTransform(
     smoothScroll,
     [0, w78, m1, m2, m3, m4, 1],
     prefersReducedMotion ? [0, 0, 0, 0, 0, 0, 0] : [-1.8, 0.8, -1.6, 1.8, -1.2, 2.2, 0]
+  );
+  const rigRotateZ = useTransform(
+    [scrollRotateZ, introDeltaRollZ],
+    ([base, delta]: number[]) => base + delta
   );
 
   // Screen-space horizontal sweep so laptop weaves cleanly behind sections (dampened on mobile)
@@ -324,18 +460,26 @@ export function BackgroundLaptopStage() {
         : ["0%", "0%", "11%", "-10%", "8%", "-8%", "6%", "0%"]
   );
 
-  // Vertical compensation: shifts down smoothly as lid rises so open laptop stays centered
-  const rigY = useTransform(
+  // Vertical compensation: shifts down smoothly as lid rises + intro levitation delta
+  const scrollRigY = useTransform(
     smoothScroll,
     [0, w08, w78, m2, m4, 1],
     prefersReducedMotion ? [64, 64, 64, 64, 64, 64] : [-16, -12, 74, 56, 66, 62]
   );
+  const rigY = useTransform(
+    [scrollRigY, introDeltaRigY],
+    ([base, delta]: number[]) => base + delta
+  );
 
-  // Scale choreography: crisp centerpiece on arrival -> balanced background scale down-page
-  const rigScale = useTransform(
+  // Scale choreography: crisp centerpiece on arrival -> balanced background scale down-page + intro zoom
+  const scrollRigScale = useTransform(
     smoothScroll,
     [0, w78, m1, m3, 1],
     prefersReducedMotion ? [0.95, 0.95, 0.95, 0.95, 0.95] : [0.96, 1.03, 0.92, 0.88, 0.94]
+  );
+  const rigScale = useTransform(
+    [scrollRigScale, introScaleMult],
+    ([base, mult]: number[]) => base * mult
   );
 
   // Stay vivid and colorful across the entire site behind frosted tinted windows
@@ -345,21 +489,33 @@ export function BackgroundLaptopStage() {
     [1, 0.98, 0.9, 0.86, 0.86, 0.92]
   );
 
-  // OLED screen boot illumination + keyboard backlight + deck bounce light
-  const screenPower = useTransform(
+  // OLED screen boot illumination + keyboard backlight + deck bounce light (active during scroll OR intro lid-peek)
+  const scrollScreenPower = useTransform(
     smoothScroll,
     [0, welcomeEnd * 0.22, welcomeEnd * 0.6],
     prefersReducedMotion ? [1, 1, 1] : [0, 0.45, 1]
   );
-  const keyboardGlowOpacity = useTransform(
+  const screenPower = useTransform(
+    [scrollScreenPower, introBootPower],
+    ([s, b]: number[]) => Math.max(s, b)
+  );
+  const scrollKeyboardGlow = useTransform(
     smoothScroll,
     [welcomeEnd * 0.2, welcomeEnd * 0.65],
     prefersReducedMotion ? [0.85, 0.85] : [0, 0.85]
   );
-  const deckBounceOpacity = useTransform(
+  const keyboardGlowOpacity = useTransform(
+    [scrollKeyboardGlow, introBootPower],
+    ([s, b]: number[]) => Math.max(s, b * 0.95)
+  );
+  const scrollDeckBounce = useTransform(
     smoothScroll,
     [welcomeEnd * 0.28, welcomeEnd * 0.72],
     prefersReducedMotion ? [0.55, 0.55] : [0, 0.6]
+  );
+  const deckBounceOpacity = useTransform(
+    [scrollDeckBounce, introBootPower],
+    ([s, b]: number[]) => Math.max(s, b * 0.7)
   );
 
   // Glass specular reflection sweep across display & lid
@@ -415,7 +571,7 @@ export function BackgroundLaptopStage() {
             rotateZ: rigRotateZ,
             transformStyle: "preserve-3d",
           }}
-          className="relative w-[min(88vw,280px)] xs:w-[320px] sm:w-[440px] md:w-[520px] lg:w-[600px] xl:w-[640px] will-change-transform"
+          className="relative w-[min(78vw,270px)] xs:w-[310px] sm:w-[440px] md:w-[520px] lg:w-[600px] xl:w-[640px] will-change-transform"
         >
           {/* ============================================================== */}
           {/* 1. DISPLAY LID ASSEMBLY (Anchored at rear hinge edge: bottom 100%) */}
@@ -434,30 +590,48 @@ export function BackgroundLaptopStage() {
                 backfaceVisibility: "hidden",
                 transform: "rotateX(180deg) translateZ(2px)",
               }}
-              className="absolute inset-0 flex flex-col items-center justify-between overflow-hidden rounded-[18px] border border-slate-400/70 bg-gradient-to-br from-[#F8FAFC] via-[#E2E8F0] to-[#CBD5E1] p-5 shadow-[0_18px_42px_rgba(15,23,42,0.18),inset_0_1px_1px_rgba(255,255,255,0.95)]"
+              className="absolute inset-0 flex flex-col items-center justify-between overflow-hidden rounded-[18px] border border-slate-400/80 bg-gradient-to-br from-[#F1F5F9] via-[#DCE4EE] to-[#B8C4D4] p-5 shadow-[0_22px_50px_rgba(15,23,42,0.22),inset_0_1px_1px_rgba(255,255,255,0.95)]"
             >
               {/* Brushed CNC anisotropic studio reflection */}
-              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(128deg,rgba(255,255,255,0.82)_0%,rgba(255,255,255,0.15)_36%,transparent_54%,rgba(148,163,184,0.24)_100%)]" />
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(128deg,rgba(255,255,255,0.86)_0%,rgba(255,255,255,0.18)_36%,transparent_54%,rgba(100,116,139,0.28)_100%)]" />
+              {/* Arrival & Connect Metallic Lid Specular Sweeps */}
+              {!prefersReducedMotion && introPhase === "playing" && (
+                <motion.div
+                  key={`play-gleam-${introRunKey}`}
+                  initial={{ x: "-130%", opacity: 0.9 }}
+                  animate={{ x: "210%", opacity: 0 }}
+                  transition={{ duration: 0.9, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                  className="pointer-events-none absolute inset-y-0 w-24 -skew-x-18 bg-gradient-to-r from-transparent via-white/95 to-transparent"
+                />
+              )}
+              {!prefersReducedMotion && introPhase === "connecting" && (
+                <motion.div
+                  initial={{ x: "-130%", opacity: 0.9 }}
+                  animate={{ x: "210%", opacity: 0 }}
+                  transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                  className="pointer-events-none absolute inset-y-0 w-24 -skew-x-18 bg-gradient-to-r from-transparent via-white/95 to-transparent"
+                />
+              )}
               {/* Subtle micro-chamfer inner perimeter ring */}
-              <div className="pointer-events-none absolute inset-[3px] rounded-[15px] border border-white/65" />
+              <div className="pointer-events-none absolute inset-[3px] rounded-[15px] border border-white/75" />
 
               {/* Rear Hinge Trim Bar (sits at top when closed & inverted) */}
               <div className="relative z-10 flex w-full items-center justify-between px-4">
-                <span className="h-[2px] w-12 rounded-full bg-slate-400/55" />
-                <span className="font-mono text-[8px] tracking-[0.22em] text-slate-500 uppercase">
+                <span className="h-[2px] w-12 rounded-full bg-slate-500/45" />
+                <span className="font-mono text-[8px] font-semibold tracking-[0.22em] text-slate-600 uppercase">
                   Workstation Pro
                 </span>
-                <span className="h-[2px] w-12 rounded-full bg-slate-400/55" />
+                <span className="h-[2px] w-12 rounded-full bg-slate-500/45" />
               </div>
 
-              {/* Mirror-Chrome Precision IK Emblem */}
+              {/* Mirror-Chrome Precision IK Emblem with subtle teal chamfer ring */}
               <div className="relative z-10 flex flex-col items-center gap-2">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-400/55 bg-gradient-to-b from-white via-slate-100 to-slate-300 shadow-[0_6px_18px_rgba(15,23,42,0.14),inset_0_1px_1px_rgba(255,255,255,1)] sm:h-16 sm:w-16">
-                  <span className="font-display text-lg font-extrabold tracking-tight text-slate-800 sm:text-xl">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-400/65 bg-gradient-to-b from-white via-slate-100 to-slate-300 shadow-[0_8px_22px_rgba(15,23,42,0.16),0_0_0_1px_rgba(13,148,136,0.18),inset_0_1px_1px_rgba(255,255,255,1)] sm:h-16 sm:w-16">
+                  <span className="font-display text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
                     IK
                   </span>
                 </div>
-                <span className="font-mono text-[9px] font-semibold tracking-[0.26em] text-slate-600 uppercase">
+                <span className="font-mono text-[9px] font-semibold tracking-[0.26em] text-slate-700 uppercase">
                   Ishara Kalahansa
                 </span>
               </div>
@@ -471,7 +645,7 @@ export function BackgroundLaptopStage() {
               </div>
             </div>
 
-            {/* 3D LID SLIM ALUMINUM EDGE WALLS (gives lid real physical thickness at 3/4 yaw) */}
+            {/* 3D LID SLIM ALUMINUM EDGE WALLS (gives lid real physical thickness at 3/4 & 360° yaw) */}
             <div
               style={{
                 transformOrigin: "left center",
@@ -485,6 +659,13 @@ export function BackgroundLaptopStage() {
                 transform: "rotateY(-90deg) translateZ(0px)",
               }}
               className="absolute inset-y-[10px] right-0 w-[4px] bg-gradient-to-b from-slate-300 via-slate-400 to-slate-500"
+            />
+            <div
+              style={{
+                transformOrigin: "top center",
+                transform: "rotateX(90deg) translateZ(0px)",
+              }}
+              className="absolute inset-x-[10px] top-0 h-[4px] bg-gradient-to-r from-slate-300 via-slate-200 to-slate-400"
             />
 
             {/* INNER GLASS DISPLAY FACE (Obsidian Glass Bezel + Camera Notch + Live Illuminated Screen) */}
@@ -514,11 +695,20 @@ export function BackgroundLaptopStage() {
                 <div className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-[#2DD4BF]/25 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-10 -left-10 h-44 w-44 rounded-full bg-[#3B82F6]/25 blur-2xl" />
 
-                {/* Sweeping glass studio reflection */}
+                {/* Sweeping glass studio reflection (scroll-driven + keynote boot sweep) */}
                 <motion.div
                   style={{ left: glassSweepX }}
-                  className="pointer-events-none absolute inset-y-0 w-32 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.11] to-transparent"
+                  className="pointer-events-none absolute inset-y-0 w-32 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.12] to-transparent"
                 />
+                {!prefersReducedMotion && introPhase === "playing" && (
+                  <motion.div
+                    key={`screen-sweep-${introRunKey}`}
+                    initial={{ x: "-140%", opacity: 0 }}
+                    animate={{ x: "230%", opacity: [0, 0.9, 0] }}
+                    transition={{ duration: 1.15, delay: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-none absolute inset-y-0 w-28 -skew-x-16 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                  />
+                )}
 
                 {/* Top OS Window Chrome */}
                 <div className="relative z-10 flex items-center justify-between border-b border-white/12 pb-2">
@@ -624,12 +814,12 @@ export function BackgroundLaptopStage() {
                 }}
               />
 
-              {/* Recessed Scissor-Switch Keyboard Well */}
-              <div className="relative flex flex-1 flex-col justify-between rounded-lg border border-slate-500/35 bg-[#CBD5E1]/70 p-1.5 shadow-[inset_0_2px_5px_rgba(15,23,42,0.2)] sm:p-2">
+              {/* Recessed Anodized Black Scissor-Switch Keyboard Well (authentic MacBook Pro contrast) */}
+              <div className="relative flex flex-1 flex-col justify-between rounded-lg border border-slate-900/75 bg-[#0B111E] p-1.5 shadow-[inset_0_3px_7px_rgba(0,0,0,0.68),0_1px_0_rgba(255,255,255,0.65)] sm:p-2">
                 {/* Warm-white / teal under-keycap ambient glow when open */}
                 <motion.div
                   style={{ opacity: keyboardGlowOpacity }}
-                  className="pointer-events-none absolute inset-1 rounded-md bg-[radial-gradient(ellipse_80%_75%_at_50%_50%,rgba(45,212,191,0.24),rgba(255,255,255,0.12)_65%,transparent_100%)] blur-[2px]"
+                  className="pointer-events-none absolute inset-1 rounded-md bg-[radial-gradient(ellipse_82%_75%_at_50%_50%,rgba(45,212,191,0.34),rgba(56,189,248,0.16)_65%,transparent_100%)] blur-[2px]"
                 />
 
                 {KEYBOARD_ROWS.map((row, rIdx) => (
@@ -641,7 +831,7 @@ export function BackgroundLaptopStage() {
                       <div
                         key={`${rIdx}-${kIdx}`}
                         style={{ flex: keyDef.flex ?? 1 }}
-                        className={`flex h-2.5 items-center rounded-[2.5px] border border-slate-950/90 bg-gradient-to-b from-[#1E293B] to-[#0B1120] px-1 text-[4.5px] font-medium text-slate-300/85 shadow-[0_1px_0_rgba(255,255,255,0.22),0_1.5px_2px_rgba(15,23,42,0.45)] sm:h-3.5 sm:text-[5.5px] ${
+                        className={`flex h-2.5 items-center rounded-[2.5px] border border-slate-950 bg-gradient-to-b from-[#243044] to-[#121926] px-1 text-[4.5px] font-medium text-slate-200/90 shadow-[0_1px_0_rgba(255,255,255,0.16),0_1.5px_2px_rgba(0,0,0,0.6)] sm:h-3.5 sm:text-[5.5px] ${
                           keyDef.align === "left"
                             ? "justify-start"
                             : keyDef.align === "right"
@@ -675,11 +865,41 @@ export function BackgroundLaptopStage() {
             </div>
 
             {/* === 3D EXTRUDED ALUMINUM CHASSIS DEPTH FACES (10px slab) === */}
-            {/* Bottom anodized dark floor plate */}
+            {/* Detailed Bottom Anodized Floor Cover (visible during 360° orbit!) */}
             <div
-              style={{ transform: "translateZ(-10px)" }}
-              className="pointer-events-none absolute inset-0 rounded-[18px] bg-slate-700"
-            />
+              style={{ transform: "translateZ(-10px) rotateY(180deg)" }}
+              className="pointer-events-none absolute inset-0 flex flex-col justify-between rounded-[18px] border border-slate-500/60 bg-gradient-to-br from-[#CBD5E1] via-[#94A3B8] to-[#64748B] p-4 shadow-inner"
+            >
+              <div className="flex justify-between">
+                <span className="h-3 w-3 rounded-full border border-slate-900/50 bg-slate-800 shadow-inner" />
+                <span className="h-3 w-3 rounded-full border border-slate-900/50 bg-slate-800 shadow-inner" />
+              </div>
+              <div className="mx-auto flex flex-col items-center gap-1.5 opacity-80">
+                <div className="flex gap-1.5">
+                  <span className="h-1 w-10 rounded-full bg-slate-900/55" />
+                  <span className="h-1 w-10 rounded-full bg-slate-900/55" />
+                </div>
+                <span className="font-mono text-[7px] font-bold tracking-[0.24em] text-slate-900/80 uppercase">
+                  Studio Unibody · IK-2026
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="h-3 w-3 rounded-full border border-slate-900/50 bg-slate-800 shadow-inner" />
+                <span className="h-3 w-3 rounded-full border border-slate-900/50 bg-slate-800 shadow-inner" />
+              </div>
+            </div>
+
+            {/* Rear Anodized Thermal Exhaust Spine Wall */}
+            <div
+              style={{
+                transformOrigin: "top center",
+                transform: "rotateX(90deg)",
+              }}
+              className="pointer-events-none absolute inset-x-[12px] top-0 flex h-[10px] items-center justify-center gap-2 border-t border-slate-500/80 bg-gradient-to-t from-[#334155] via-[#1E293B] to-[#0F172A]"
+            >
+              <span className="h-[3px] w-16 rounded-full bg-slate-950/90" />
+              <span className="h-[3px] w-16 rounded-full bg-slate-950/90" />
+            </div>
 
             {/* Front machined aluminum edge + thumb-scoop opener notch */}
             <div

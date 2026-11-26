@@ -16,8 +16,9 @@ export function BentoIdentitySection() {
       <div className="grid gap-4 sm:gap-5 sm:grid-cols-6">
         <ScrollReveal
           direction="left"
+          xOffset={-12}
           delay={0.04}
-          className="sm:col-span-3"
+          className="min-w-0 sm:col-span-3"
         >
           <GlassmorphicTilt
             className="h-full"
@@ -45,8 +46,9 @@ export function BentoIdentitySection() {
 
         <ScrollReveal
           direction="right"
+          xOffset={12}
           delay={0.08}
-          className="sm:col-span-3"
+          className="min-w-0 sm:col-span-3"
         >
           <GlassmorphicTilt className="h-full">
             <QuantumGlassContainer accent="cyan" padding="lg" className="h-full">
@@ -74,7 +76,7 @@ export function BentoIdentitySection() {
           </GlassmorphicTilt>
         </ScrollReveal>
 
-        <ScrollReveal delay={0.1} className="sm:col-span-3 md:col-span-2">
+        <ScrollReveal delay={0.1} className="min-w-0 sm:col-span-3 md:col-span-2">
           <GlassmorphicTilt
             className="h-full"
             glareColor="rgba(37, 99, 235, 0.12)"
@@ -94,7 +96,7 @@ export function BentoIdentitySection() {
           </GlassmorphicTilt>
         </ScrollReveal>
 
-        <ScrollReveal delay={0.14} className="sm:col-span-3 md:col-span-2">
+        <ScrollReveal delay={0.14} className="min-w-0 sm:col-span-3 md:col-span-2">
           <GlassmorphicTilt
             className="h-full"
             glareColor="rgba(5, 150, 105, 0.12)"
@@ -114,7 +116,7 @@ export function BentoIdentitySection() {
           </GlassmorphicTilt>
         </ScrollReveal>
 
-        <ScrollReveal delay={0.18} className="sm:col-span-6 md:col-span-2">
+        <ScrollReveal delay={0.18} className="min-w-0 sm:col-span-6 md:col-span-2">
           <GlassmorphicTilt
             className="h-full"
             glareColor="rgba(14, 165, 233, 0.16)"

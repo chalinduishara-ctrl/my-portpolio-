@@ -16,6 +16,7 @@ import { quantumKernel } from "../core/quantumKernel";
 import { synapticBridge } from "../core/synapticReconciler";
 import { spatialAudio } from "../core/spatialAudio";
 import { QuantumGlassContainer } from "./QuantumGlassContainer";
+import { smoothScrollTo } from "./SmoothScrollProvider";
 import {
   ScrollReveal,
   ScrollSectionHeader,
@@ -110,7 +111,7 @@ export function ContactSection() {
       {/* Verified Direct Action Cards */}
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {/* Email Card */}
-        <ScrollReveal delay={0.04} yOffset={18} scaleFrom={0.98} hoverScale>
+        <ScrollReveal delay={0.04} yOffset={18} scaleFrom={0.98} hoverScale className="min-w-0">
           <QuantumGlassContainer
             accent="cyan"
             tilt3D
@@ -162,7 +163,7 @@ export function ContactSection() {
         </ScrollReveal>
 
         {/* WhatsApp Card */}
-        <ScrollReveal delay={0.08} yOffset={18} scaleFrom={0.98} hoverScale>
+        <ScrollReveal delay={0.08} yOffset={18} scaleFrom={0.98} hoverScale className="min-w-0">
           <QuantumGlassContainer
             accent="emerald"
             tilt3D
@@ -197,7 +198,7 @@ export function ContactSection() {
         </ScrollReveal>
 
         {/* GitHub Card */}
-        <ScrollReveal delay={0.12} yOffset={18} scaleFrom={0.98} hoverScale>
+        <ScrollReveal delay={0.12} yOffset={18} scaleFrom={0.98} hoverScale className="min-w-0">
           <QuantumGlassContainer
             accent="cobalt"
             tilt3D
@@ -232,7 +233,7 @@ export function ContactSection() {
         </ScrollReveal>
 
         {/* Interactive Resume Card */}
-        <ScrollReveal delay={0.16} yOffset={18} scaleFrom={0.98} hoverScale>
+        <ScrollReveal delay={0.16} yOffset={18} scaleFrom={0.98} hoverScale className="min-w-0">
           <QuantumGlassContainer
             accent="emerald"
             tilt3D
@@ -270,13 +271,13 @@ export function ContactSection() {
 
       {/* Hiring Inquiry Form */}
       <QuantumGlassContainer accent="cyan" padding="lg">
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
           {/* Left Info Panel */}
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <p className="font-mono text-xs font-semibold tracking-wider text-[#0D9488]">
               Send an Inquiry
             </p>
-            <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-slate-950">
+            <h3 className="mt-2 font-display text-xl sm:text-2xl font-bold tracking-tight text-slate-950">
               Ready to Contribute to Your Engineering Team
             </h3>
             <p className="mt-3 text-sm leading-relaxed font-medium text-slate-800">
@@ -287,35 +288,35 @@ export function ContactSection() {
             <div className="mt-7 space-y-3 font-mono text-xs font-medium text-slate-950">
               <a
                 href={`mailto:${PROFILE.email}`}
-                className="flex items-center gap-3 rounded-xl border border-teal-500/40 bg-white/45 p-3.5 backdrop-blur-[3px] transition-colors hover:border-[#0D9488] hover:text-[#0F766E]"
+                className="flex min-w-0 items-center gap-3 rounded-xl border border-teal-500/40 bg-white/45 p-3.5 backdrop-blur-[3px] transition-colors hover:border-[#0D9488] hover:text-[#0F766E]"
               >
-                <Mail className="h-4 w-4 text-teal-800" aria-hidden="true" />
-                <span>{PROFILE.email}</span>
+                <Mail className="h-4 w-4 shrink-0 text-teal-800" aria-hidden="true" />
+                <span className="truncate">{PROFILE.email}</span>
               </a>
               <a
                 href={SOCIAL_LINKS.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-xl border border-emerald-500/40 bg-white/45 p-3.5 backdrop-blur-[3px] transition-colors hover:border-emerald-700 hover:text-emerald-900"
+                className="flex min-w-0 items-center gap-3 rounded-xl border border-emerald-500/40 bg-white/45 p-3.5 backdrop-blur-[3px] transition-colors hover:border-emerald-700 hover:text-emerald-900"
               >
                 <MessageCircle
-                  className="h-4 w-4 text-emerald-800"
+                  className="h-4 w-4 shrink-0 text-emerald-800"
                   aria-hidden="true"
                 />
-                <span>{SOCIAL_LINKS.whatsappDisplay}</span>
+                <span className="truncate">{SOCIAL_LINKS.whatsappDisplay}</span>
               </a>
-              <div className="flex items-center gap-3 rounded-xl border border-sky-500/40 bg-white/45 p-3.5 text-slate-900 backdrop-blur-[3px]">
+              <div className="flex min-w-0 items-center gap-3 rounded-xl border border-sky-500/40 bg-white/45 p-3.5 text-slate-900 backdrop-blur-[3px]">
                 <MapPin
-                  className="h-4 w-4 text-sky-800"
+                  className="h-4 w-4 shrink-0 text-sky-800"
                   aria-hidden="true"
                 />
-                <span>{PROFILE.location} · Open to Remote Roles</span>
+                <span className="truncate">{PROFILE.location} · Open to Remote Roles</span>
               </div>
             </div>
           </div>
 
           {/* Right Form Panel */}
-          <form onSubmit={handleSubmit} className="space-y-4 lg:col-span-7">
+          <form onSubmit={handleSubmit} className="min-w-0 space-y-4 lg:col-span-7">
             <div>
               <span className="mb-2 block font-mono text-xs font-semibold text-slate-900">
                 Inquiry Type
@@ -331,7 +332,7 @@ export function ContactSection() {
                         spatialAudio.play("click");
                         setInquiryType(type);
                       }}
-                      className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-medium whitespace-nowrap transition-colors ${
+                      className={`max-w-full rounded-lg border px-2.5 sm:px-3 py-1.5 font-mono text-[10px] sm:text-[11px] font-medium whitespace-nowrap transition-colors ${
                         active
                           ? "border-slate-950 bg-slate-950 text-white"
                           : "border-slate-900/15 bg-white/40 text-slate-800 backdrop-blur-[3px] hover:text-slate-950"
@@ -536,7 +537,15 @@ export function ContactSection() {
           >
             Resume
           </button>
-          <a href="#welcome" className="transition-colors hover:text-[#0D9488]">
+          <a
+            href="#welcome"
+            onClick={(e) => {
+              e.preventDefault();
+              spatialAudio.play("click");
+              smoothScrollTo(0, 0);
+            }}
+            className="transition-colors hover:text-[#0D9488]"
+          >
             Top
           </a>
         </div>

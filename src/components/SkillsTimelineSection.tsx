@@ -106,8 +106,8 @@ export function SkillsTimelineSection() {
                     : "border-sky-500/45 bg-sky-100/40 hover:border-sky-500/80"
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-950">
+                <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                  <span className="min-w-0 text-sm font-semibold text-slate-950">
                     {item.name}
                   </span>
                   <span className="shrink-0 font-mono text-[11px] font-bold text-emerald-800">
@@ -155,6 +155,7 @@ export function SkillsTimelineSection() {
                 yOffset={18}
                 scaleFrom={0.98}
                 hoverScale
+                className="min-w-0"
               >
                 <QuantumGlassContainer
                   accent={accent}
@@ -163,8 +164,8 @@ export function SkillsTimelineSection() {
                   className="flex h-full flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="font-mono text-sm font-bold text-slate-950">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+                      <h3 className="min-w-0 font-mono text-sm font-bold text-slate-950">
                         {skill.name}
                       </h3>
                       <span className="shrink-0 font-mono text-[11px] font-bold text-emerald-800">
@@ -234,10 +235,11 @@ export function SkillsTimelineSection() {
               key={item.title}
               direction="right"
               delay={idx * 0.05}
-              xOffset={18}
+              xOffset={10}
               yOffset={12}
               scaleFrom={0.98}
               hoverScale
+              className="min-w-0"
             >
               <div className="relative">
                 <motion.span

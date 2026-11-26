@@ -28,16 +28,36 @@ export function ScrollChapterRail() {
   const [showBackToTop, setShowBackToTop] = useState(false);
 
   useEffect(() => {
+    const syncScroll = (latest?: number) => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      const ratio =
+        typeof latest === "number" ? latest : window.scrollY / maxScroll;
+      setPercent(Math.round(Math.min(1, Math.max(0, ratio)) * 100));
+      setShowBackToTop(window.scrollY > 180 || ratio > 0.08);
+    };
+
+    syncScroll();
     const unsubscribe = scrollYProgress.on("change", (latest) => {
-      setPercent(Math.round(latest * 100));
-      setShowBackToTop(latest > 0.14);
+      syncScroll(latest);
     });
-    return () => unsubscribe();
+    const onNativeScroll = () => syncScroll();
+    window.addEventListener("scroll", onNativeScroll, { passive: true });
+    return () => {
+      unsubscribe();
+      window.removeEventListener("scroll", onNativeScroll);
+    };
   }, [scrollYProgress]);
 
   const jumpTo = (id: string) => {
     spatialAudio.play("click");
-    smoothScrollTo(id, id === "welcome" ? 0 : -84);
+    if (id === "welcome") {
+      smoothScrollTo(0, 0);
+      return;
+    }
+    smoothScrollTo(id, -84);
   };
 
   return (
@@ -94,7 +114,7 @@ export function ScrollChapterRail() {
         </div>
       </aside>
 
-      {/* Scroll-Progress Back-to-Top Ring (Desktop/Tablet) */}
+      {/* Scroll-Progress Back-to-Top Ring (Mobile/Tablet/Desktop) */}
       <motion.button
         type="button"
         initial={false}
@@ -109,7 +129,7 @@ export function ScrollChapterRail() {
         style={{
           pointerEvents: showBackToTop ? "auto" : "none",
         }}
-        className="quantum-glass-nav no-print fixed right-4 bottom-4 sm:right-5 sm:bottom-5 z-30 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-slate-900/12 text-slate-800 shadow-[0_12px_32px_rgba(15,23,42,0.12)] transition-colors hover:border-[#0D9488] hover:text-[#0F766E]"
+        className="quantum-glass-nav no-print fixed right-4 bottom-4 sm:right-5 sm:bottom-5 z-40 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-teal-600/35 text-slate-800 shadow-[0_12px_32px_rgba(15,23,42,0.16)] transition-colors hover:border-[#0D9488] hover:text-[#0F766E] active:scale-95"
       >
         <svg
           className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"

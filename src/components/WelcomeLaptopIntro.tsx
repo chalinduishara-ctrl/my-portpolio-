@@ -6,11 +6,16 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { ArrowDown, FileText, Sparkles } from "lucide-react";
+import { ArrowDown, FileText, RotateCcw, Sparkles } from "lucide-react";
 import { PROFILE } from "../data/portfolioData";
 import { spatialAudio } from "../core/spatialAudio";
 import { synapticBridge } from "../core/synapticReconciler";
 import { smoothScrollTo } from "./SmoothScrollProvider";
+
+interface WelcomeLaptopIntroProps {
+  introReady?: boolean;
+  onReplayIntro?: () => void;
+}
 
 /**
  * WelcomeLaptopIntro
@@ -18,7 +23,10 @@ import { smoothScrollTo } from "./SmoothScrollProvider";
  * the persistent global BackgroundLaptopStage. Displays the immediate arrival
  * greeting, an interactive laptop click-to-open target, and scroll controls.
  */
-export function WelcomeLaptopIntro() {
+export function WelcomeLaptopIntro({
+  introReady = true,
+  onReplayIntro,
+}: WelcomeLaptopIntroProps) {
   const stageRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const [statusPercent, setStatusPercent] = useState(0);
@@ -80,7 +88,7 @@ export function WelcomeLaptopIntro() {
       className="no-print relative h-[155vh] bg-transparent text-slate-950"
     >
       {/* Sticky Welcome Framing Stage (open center window showcases BackgroundLaptopStage) */}
-      <div className="sticky top-0 flex h-screen w-full flex-col items-center justify-between overflow-hidden px-4 pt-20 pb-6 sm:px-6 sm:pt-24 sm:pb-8">
+      <div className="sticky top-0 flex min-h-screen h-[100dvh] w-full flex-col items-center justify-between overflow-hidden px-3 pt-18 pb-4 sm:px-6 sm:pt-24 sm:pb-8">
         {/* 1. Immediate Arrival Welcome Animation */}
         <motion.div
           style={{ opacity: welcomeOpacity, y: welcomeY }}
@@ -88,11 +96,15 @@ export function WelcomeLaptopIntro() {
         >
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            className="inline-flex items-center gap-2 font-mono text-[11px] font-medium tracking-[0.22em] text-[#0F766E] uppercase"
+            animate={
+              prefersReducedMotion || introReady
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 14 }
+            }
+            transition={{ duration: 0.65, delay: introReady ? 0.12 : 0, ease: [0.16, 1, 0.3, 1] }}
+            className="inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] font-medium tracking-[0.18em] sm:tracking-[0.22em] text-[#0F766E] uppercase"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Welcome · Portfolio 2026</span>
           </motion.div>
 
@@ -102,14 +114,18 @@ export function WelcomeLaptopIntro() {
                 ? false
                 : { opacity: 0, y: 20, scale: 0.98 }
             }
-            animate={{ opacity: 1, y: 0, scale: 1 }}
+            animate={
+              prefersReducedMotion || introReady
+                ? { opacity: 1, y: 0, scale: 1 }
+                : { opacity: 0, y: 20, scale: 0.98 }
+            }
             transition={{
-              duration: 0.72,
-              delay: 0.08,
+              duration: 0.78,
+              delay: introReady ? 0.22 : 0,
               ease: [0.16, 1, 0.3, 1],
             }}
             style={{ textWrap: "balance" }}
-            className="mt-2 font-display text-2xl xs:text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]"
+            className="mt-2 font-display text-[1.6rem] xs:text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]"
           >
             Engineering{" "}
             <span className="font-editorial font-medium italic text-[#0D9488]">
@@ -120,13 +136,17 @@ export function WelcomeLaptopIntro() {
 
           <motion.p
             initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={
+              prefersReducedMotion || introReady
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 14 }
+            }
             transition={{
-              duration: 0.65,
-              delay: 0.16,
+              duration: 0.68,
+              delay: introReady ? 0.34 : 0,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="mt-2 max-w-xl text-xs font-medium text-slate-600 sm:text-sm"
+            className="mt-1.5 sm:mt-2 max-w-xl px-1 text-[11px] font-medium text-slate-600 sm:text-sm"
           >
             {PROFILE.fullName} — {PROFILE.role}
           </motion.p>
@@ -139,7 +159,7 @@ export function WelcomeLaptopIntro() {
               type="button"
               onClick={handleOpenLaptopSmoothly}
               aria-label="Closed workstation laptop — click or scroll down to open"
-              className="h-56 w-full max-w-[540px] cursor-pointer rounded-3xl bg-transparent focus-visible:outline-2 focus-visible:outline-[#0D9488]"
+              className="h-36 sm:h-56 w-full max-w-[540px] cursor-pointer rounded-3xl bg-transparent focus-visible:outline-2 focus-visible:outline-[#0D9488]"
             />
           )}
         </div>
@@ -148,8 +168,12 @@ export function WelcomeLaptopIntro() {
         <motion.div
           style={{ opacity: controlsOpacity }}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.3 }}
+          animate={
+            prefersReducedMotion || introReady
+              ? { opacity: 1, y: 0 }
+              : { opacity: 0, y: 12 }
+          }
+          transition={{ duration: 0.65, delay: introReady ? 0.44 : 0 }}
           className="relative z-20 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-2"
         >
           {!isOpenEnough ? (
@@ -194,6 +218,22 @@ export function WelcomeLaptopIntro() {
           >
             <span>Skip Intro ↓</span>
           </button>
+
+          {!prefersReducedMotion && onReplayIntro && (
+            <button
+              type="button"
+              onClick={() => {
+                spatialAudio.play("modal");
+                onReplayIntro();
+              }}
+              aria-label="Replay welcome animation"
+              title="Replay welcome animation"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-teal-500/35 bg-white/65 px-2.5 py-2 sm:py-2.5 font-mono text-[11px] font-semibold whitespace-nowrap text-slate-800 backdrop-blur-[4px] transition-colors hover:border-[#0D9488] hover:text-[#0F766E]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden xs:inline">Replay</span>
+            </button>
+          )}
 
           <span className="hidden font-mono text-[11px] font-medium text-slate-700 tabular-nums sm:inline">
             Lid {statusPercent}%

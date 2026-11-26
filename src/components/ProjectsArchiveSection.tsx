@@ -127,7 +127,7 @@ export function ProjectsArchiveSection() {
                 spatialAudio.play("click");
                 setActiveTab(tab);
               }}
-              className={`relative rounded-xl border px-3 sm:px-4 py-1.5 sm:py-2 font-mono text-xs font-semibold whitespace-nowrap tabular-nums transition-colors ${
+              className={`relative max-w-full rounded-xl border px-3 sm:px-4 py-1.5 sm:py-2 font-mono text-[11px] sm:text-xs font-semibold whitespace-nowrap tabular-nums transition-colors ${
                 active
                   ? "border-slate-950 text-white"
                   : "border-emerald-500/45 bg-emerald-100/50 text-slate-950 backdrop-blur-[4px] hover:border-sky-500/70 hover:bg-sky-100/60 hover:text-sky-900"
@@ -154,7 +154,7 @@ export function ProjectsArchiveSection() {
           </p>
         </QuantumGlassContainer>
       ) : (
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-5 sm:gap-6 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
             {filtered.map((project, idx) => (
               <motion.div
@@ -170,7 +170,7 @@ export function ProjectsArchiveSection() {
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 onMouseEnter={() => spatialAudio.play("hover")}
-                className="will-change-transform"
+                className="min-w-0 will-change-transform"
               >
                 <QuantumGlassContainer
                   as="article"

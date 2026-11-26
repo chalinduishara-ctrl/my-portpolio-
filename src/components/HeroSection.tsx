@@ -240,22 +240,22 @@ export function HeroSection() {
     >
       <motion.div
         style={{ scale: heroScale, y: heroY, opacity: heroOpacity }}
-        className="grid items-stretch gap-8 will-change-transform lg:grid-cols-12"
+        className="grid items-stretch gap-6 sm:gap-8 will-change-transform lg:grid-cols-12"
       >
         {/* Left Column: Candidate Value Proposition & Immediate Hiring CTAs */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <QuantumGlassContainer
             accent="cobalt"
             padding="lg"
             className="flex h-full flex-col justify-center"
           >
-            <p className="font-mono text-xs font-semibold tracking-wide text-[#0F766E]">
+            <p className="font-mono text-[11px] sm:text-xs font-semibold tracking-wide text-[#0F766E]">
               {PROFILE.availability}
             </p>
 
             <ChromaticHeadline
               text={PROFILE.fullName}
-              className="mt-3.5 text-2xl xs:text-3xl leading-[1.08] sm:text-4xl lg:text-[2.6rem]"
+              className="mt-3.5 text-[1.45rem] xs:text-[1.72rem] leading-[1.1] sm:text-4xl lg:text-[2.6rem]"
             />
 
             <p className="mt-3 font-mono text-xs font-semibold tracking-wide text-slate-900 sm:text-sm">
@@ -267,7 +267,7 @@ export function HeroSection() {
             </p>
 
           {/* Clean unboxed capability line */}
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-slate-900/10 py-3 font-mono text-xs text-slate-700">
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-2 border-y border-slate-900/10 py-3 font-mono text-xs text-slate-700">
             <span>Flutter &amp; Dart Mobile</span>
             <span className="text-slate-300" aria-hidden="true">
               /
@@ -280,7 +280,7 @@ export function HeroSection() {
           </div>
 
           {/* Primary Recruiter CTAs */}
-          <div className="mt-7 flex flex-wrap items-center gap-3.5">
+          <div className="mt-7 flex flex-wrap items-center gap-3 sm:gap-3.5">
             <MagneticButton
               href="#projects"
               variant="primary"
@@ -306,7 +306,7 @@ export function HeroSection() {
           </div>
 
           {/* Direct Recruiter Quick Channels & Portfolio AI */}
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-5 flex flex-wrap items-center gap-2 sm:gap-2.5">
             <a
               href={SOCIAL_LINKS.github}
               target="_blank"
@@ -333,7 +333,7 @@ export function HeroSection() {
               type="button"
               onClick={handleCopyEmail}
               title={`Copy email: ${SOCIAL_LINKS.email}`}
-              className="inline-flex h-10 max-w-full items-center gap-2 rounded-xl border border-slate-900/15 bg-white/45 px-3 font-mono text-[11px] font-medium whitespace-nowrap text-slate-900 shadow-xs backdrop-blur-[3px] transition-colors hover:border-[#0D9488] hover:text-[#0F766E]"
+              className="inline-flex h-10 min-w-0 max-w-full items-center gap-2 rounded-xl border border-slate-900/15 bg-white/45 px-3 font-mono text-[11px] font-medium whitespace-nowrap text-slate-900 shadow-xs backdrop-blur-[3px] transition-colors hover:border-[#0D9488] hover:text-[#0F766E]"
             >
               {copiedEmail ? (
                 <>
@@ -377,18 +377,18 @@ export function HeroSection() {
         </div>
 
         {/* Right Column: Candidate Hiring Dossier & Interactive CLI */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <QuantumGlassContainer
             accent="cyan"
             padding="none"
             className="flex h-full flex-col justify-between"
           >
             {/* Header Tab Switcher */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/12 bg-white/30 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-900/12 bg-white/30 px-3 py-2.5 sm:px-4 sm:py-3">
               <div
                 role="tablist"
                 aria-label="Hero inspection view"
-                className="flex items-center gap-1 rounded-lg border border-slate-900/12 bg-white/45 p-1"
+                className="flex max-w-full flex-wrap items-center gap-1 rounded-lg border border-slate-900/12 bg-white/45 p-1"
               >
                 <button
                   type="button"
@@ -398,7 +398,7 @@ export function HeroSection() {
                     spatialAudio.play("click");
                     setRightTab("brief");
                   }}
-                  className={`rounded-md px-3 py-1 font-mono text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  className={`rounded-md px-2.5 sm:px-3 py-1 font-mono text-[10px] sm:text-[11px] font-medium whitespace-nowrap transition-colors ${
                     rightTab === "brief"
                       ? "bg-slate-950 text-white"
                       : "text-slate-800 hover:text-slate-950"
@@ -414,7 +414,7 @@ export function HeroSection() {
                     spatialAudio.play("click");
                     setRightTab("cli");
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-mono text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 sm:px-3 py-1 font-mono text-[10px] sm:text-[11px] font-medium whitespace-nowrap transition-colors ${
                     rightTab === "cli"
                       ? "bg-slate-950 text-white"
                       : "text-slate-800 hover:text-slate-950"
@@ -432,10 +432,10 @@ export function HeroSection() {
             </div>
 
             {rightTab === "brief" ? (
-              <div className="flex flex-1 flex-col justify-between gap-5 p-5 sm:p-6">
+              <div className="flex flex-1 flex-col justify-between gap-4 sm:gap-5 p-4 sm:p-6">
                 <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
+                  <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
+                    <div className="min-w-0">
                       <p className="font-mono text-[11px] font-semibold text-[#0D9488]">
                         Recruiter Snapshot
                       </p>
@@ -527,20 +527,20 @@ export function HeroSection() {
                   <button
                     type="button"
                     onClick={handleCopyEmail}
-                    className="inline-flex items-center gap-1.5 text-slate-700 transition-colors hover:text-[#0D9488]"
+                    className="inline-flex min-w-0 max-w-full items-center gap-1.5 text-slate-700 transition-colors hover:text-[#0D9488]"
                   >
                     {copiedEmail ? (
-                      <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
                     ) : (
-                      <Copy className="h-3.5 w-3.5 text-[#0D9488]" aria-hidden="true" />
+                      <Copy className="h-3.5 w-3.5 shrink-0 text-[#0D9488]" aria-hidden="true" />
                     )}
-                    <span>{copiedEmail ? "Copied Email!" : SOCIAL_LINKS.email}</span>
+                    <span className="truncate">{copiedEmail ? "Copied Email!" : SOCIAL_LINKS.email}</span>
                   </button>
 
                   <a
                     href="#contact"
                     onClick={() => spatialAudio.play("click")}
-                    className="font-semibold text-[#0D9488] hover:underline"
+                    className="shrink-0 font-semibold text-[#0D9488] hover:underline"
                   >
                     Schedule / Contact →
                   </a>
@@ -554,7 +554,7 @@ export function HeroSection() {
                   role="log"
                   aria-live="polite"
                   aria-label="Portfolio interactive shell"
-                  className="h-64 space-y-2.5 overflow-y-auto p-5 font-mono text-xs leading-relaxed sm:h-72"
+                  className="h-64 space-y-2.5 overflow-y-auto p-3.5 sm:p-5 font-mono text-xs leading-relaxed sm:h-72"
                 >
                   {logs.map((entry) => (
                     <div key={entry.id} className="space-y-1">
@@ -645,6 +645,7 @@ export function HeroSection() {
               yOffset={16}
               scaleFrom={0.98}
               hoverScale
+              className="min-w-0"
             >
               <QuantumGlassContainer accent={accent} padding="sm" className="h-full">
                 <p className={`font-mono text-[11px] font-bold ${labelColor}`}>

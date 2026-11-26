@@ -149,7 +149,7 @@ export function QuantumGlassContainer({
         />
       )}
 
-      <div className="relative z-10 h-full">{children}</div>
+      <div className="relative z-10 h-full min-w-0">{children}</div>
     </Tag>
   );
 }

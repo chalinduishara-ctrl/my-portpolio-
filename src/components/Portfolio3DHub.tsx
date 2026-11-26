@@ -317,7 +317,7 @@ export function Portfolio3DHub() {
           perspective: "1300px",
           touchAction: "pan-y",
         }}
-        className="relative flex h-[380px] xs:h-[415px] sm:h-[455px] w-full cursor-grab items-center justify-center overflow-hidden rounded-2xl border border-teal-600/30 bg-teal-50/20 backdrop-blur-[3px] select-none active:cursor-grabbing"
+        className="relative flex h-[395px] xs:h-[420px] sm:h-[455px] w-full cursor-grab items-center justify-center overflow-hidden rounded-2xl border border-teal-600/30 bg-teal-50/20 backdrop-blur-[3px] select-none active:cursor-grabbing"
       >
         <div
           ref={ringRef}
@@ -325,7 +325,7 @@ export function Portfolio3DHub() {
             transformStyle: "preserve-3d",
             transform: `translateZ(${-radius}px) rotateY(0deg)`,
           }}
-          className="relative h-[295px] w-[215px] xs:h-[330px] xs:w-[250px] sm:h-[360px] sm:w-[300px] will-change-transform"
+          className="relative h-[315px] w-[232px] xs:h-[335px] xs:w-[260px] sm:h-[360px] sm:w-[300px] will-change-transform"
         >
           {HUB_3D_CARDS.map((card, idx) => {
             const cardAngle = idx * angleStep;
@@ -345,7 +345,7 @@ export function Portfolio3DHub() {
                   transform: `rotateY(${cardAngle}deg) translateZ(${radius}px)`,
                   backfaceVisibility: "visible",
                 }}
-                className={`${glassTone} absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border p-3.5 xs:p-4 sm:p-5 shadow-[0_20px_54px_rgba(15,23,42,0.1)] transition-all duration-300 ${
+                className={`${glassTone} absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border p-3 xs:p-4 sm:p-5 shadow-[0_20px_54px_rgba(15,23,42,0.1)] transition-all duration-300 ${
                   isFront
                     ? "border-[#0D9488]/60 opacity-100 shadow-[0_24px_60px_rgba(13,148,136,0.16)]"
                     : "border-slate-900/12 opacity-85 hover:border-[#0D9488]/40 hover:opacity-100"
@@ -358,10 +358,10 @@ export function Portfolio3DHub() {
 
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] xs:text-[11px] font-semibold text-[#0F766E]">
+                    <span className="truncate font-mono text-[10px] xs:text-[11px] font-semibold text-[#0F766E]">
                       {card.index} · {card.tag}
                     </span>
-                    <span className="flex h-7 w-7 xs:h-8 xs:w-8 items-center justify-center rounded-xl border border-slate-900/10 bg-white/80">
+                    <span className="flex h-7 w-7 xs:h-8 xs:w-8 shrink-0 items-center justify-center rounded-xl border border-slate-900/10 bg-white/80">
                       <HubCardIcon id={card.id} />
                     </span>
                   </div>
@@ -377,17 +377,17 @@ export function Portfolio3DHub() {
                   </p>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-2.5 sm:space-y-3">
+                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                     {card.metrics.map((m) => (
                       <div
                         key={m.label}
-                        className="rounded-xl border border-sky-500/35 bg-white/45 p-2.5 backdrop-blur-[3px]"
+                        className="min-w-0 rounded-xl border border-sky-500/35 bg-white/45 p-2 sm:p-2.5 backdrop-blur-[3px]"
                       >
-                        <div className="font-mono text-[9px] font-bold text-slate-800 uppercase">
+                        <div className="truncate font-mono text-[8.5px] sm:text-[9px] font-bold text-slate-800 uppercase">
                           {m.label}
                         </div>
-                        <div className="mt-0.5 truncate font-mono text-[11px] font-bold text-slate-950">
+                        <div className="mt-0.5 truncate font-mono text-[10.5px] sm:text-[11px] font-bold text-slate-950">
                           {m.value}
                         </div>
                       </div>
@@ -400,12 +400,12 @@ export function Portfolio3DHub() {
                       e.stopPropagation();
                       handleCardAction(card);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl bg-slate-950 px-3.5 py-2 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#0D9488]"
+                    className="flex w-full items-center justify-between rounded-xl bg-slate-950 px-3 sm:px-3.5 py-2 font-mono text-[11px] font-semibold text-white transition-colors hover:bg-[#0D9488]"
                   >
                     <span>
                       {card.projectSlug ? "Open Case Study" : "Go to Contact"}
                     </span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </button>
                 </div>
               </div>
@@ -413,8 +413,8 @@ export function Portfolio3DHub() {
           })}
         </div>
 
-        <p className="pointer-events-none absolute bottom-3 font-mono text-[10px] tracking-wider text-slate-500">
-          ← Drag, swipe, or press Left / Right keys to inspect systems →
+        <p className="pointer-events-none absolute inset-x-3 bottom-2.5 text-center font-mono text-[9.5px] sm:text-[10px] tracking-wider text-slate-500">
+          ← Drag or swipe<span className="hidden sm:inline">, or press Left / Right keys</span> to inspect systems →
         </p>
       </div>
 

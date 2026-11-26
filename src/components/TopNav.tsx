@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { id: "contact", label: "Contact", href: "#contact" },
 ];
 
-export function TopNav() {
+export function TopNav({ introReady = true }: { introReady?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { activeSection } = useSynapticState();
@@ -31,7 +31,17 @@ export function TopNav() {
   }, []);
 
   return (
-    <header className="no-print fixed top-2.5 sm:top-3 right-0 left-0 z-40 mx-auto w-full max-w-6xl px-3 sm:px-6">
+    <motion.header
+      initial={false}
+      animate={{
+        opacity: introReady ? 1 : 0,
+        y: introReady ? 0 : -18,
+      }}
+      transition={{ duration: 0.6, delay: introReady ? 0.16 : 0, ease: [0.16, 1, 0.3, 1] }}
+      className={`no-print fixed top-2.5 sm:top-3 right-0 left-0 z-40 mx-auto w-full max-w-6xl px-3 sm:px-6 ${
+        introReady ? "pointer-events-auto" : "pointer-events-none"
+      }`}
+    >
       <div
         className={`quantum-glass-nav relative flex items-center justify-between gap-3 sm:gap-6 overflow-hidden rounded-2xl border px-3.5 py-2.5 sm:px-5 sm:py-3 transition-all duration-200 ${
           scrolled
@@ -43,13 +53,13 @@ export function TopNav() {
         <a
           href="#welcome"
           onClick={() => spatialAudio.play("click")}
-          className="inline-flex shrink-0 items-center gap-1.5 sm:gap-2 font-display text-xs xs:text-sm sm:text-base font-bold tracking-tight whitespace-nowrap text-slate-950 transition-colors hover:text-[#0D9488]"
+          className="inline-flex min-w-0 items-center gap-1.5 sm:gap-2 font-display text-xs xs:text-sm sm:text-base font-bold tracking-tight whitespace-nowrap text-slate-950 transition-colors hover:text-[#0D9488]"
         >
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-gradient-to-tr from-emerald-500 to-sky-500"
+            className="h-2 w-2 shrink-0 rounded-full bg-gradient-to-tr from-emerald-500 to-sky-500"
           />
-          <span>{PROFILE.displayName}</span>
+          <span className="truncate">{PROFILE.displayName}</span>
         </a>
 
         {/* Zone 2: Clean Single-Line Navigation Links */}
@@ -138,7 +148,7 @@ export function TopNav() {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="quantum-glass-cyan mt-2 rounded-2xl border border-teal-500/45 p-3 shadow-[0_18px_48px_rgba(14,165,233,0.16)] md:hidden"
+          className="quantum-glass-cyan mt-2 max-h-[75vh] overflow-y-auto rounded-2xl border border-teal-500/45 p-3 shadow-[0_18px_48px_rgba(14,165,233,0.16)] md:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
@@ -169,6 +179,6 @@ export function TopNav() {
           </div>
         </nav>
       )}
-    </header>
+    </motion.header>
   );
 }

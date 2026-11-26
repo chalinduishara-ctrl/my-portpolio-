@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import { MotionConfig } from "motion/react";
 import { MotionConfig as FramerMotionConfig } from "framer-motion";
 import { BackgroundLaptopStage } from "./components/BackgroundLaptopStage";
@@ -15,25 +16,64 @@ import { RevealOnScroll } from "./components/RevealOnScroll";
 import { ScrollChapterRail } from "./components/ScrollChapterRail";
 import { ScrollVelocityMarquee } from "./components/ScrollVelocityMarquee";
 import { SkillsTimelineSection } from "./components/SkillsTimelineSection";
-import { SmoothScrollProvider } from "./components/SmoothScrollProvider";
+import { SmoothScrollProvider, smoothScrollTo } from "./components/SmoothScrollProvider";
 import { TopNav } from "./components/TopNav";
+import {
+  WelcomeCinemaOverlay,
+  type IntroPhase,
+} from "./components/WelcomeCinemaOverlay";
 import { WelcomeLaptopIntro } from "./components/WelcomeLaptopIntro";
 
 export default function App() {
+  const [introPhase, setIntroPhase] = useState<IntroPhase>("playing");
+  const [introRunKey, setIntroRunKey] = useState(0);
+
+  const handleBeginConnect = useCallback(() => {
+    setIntroPhase((prev) => (prev === "playing" ? "connecting" : prev));
+  }, []);
+
+  const handleComplete = useCallback(() => {
+    setIntroPhase("done");
+  }, []);
+
+  const handleSkip = useCallback(() => {
+    setIntroPhase((prev) => (prev === "playing" ? "connecting" : prev));
+  }, []);
+
+  const handleReplayIntro = useCallback(() => {
+    smoothScrollTo(0, 0);
+    setIntroPhase("playing");
+    setIntroRunKey((k) => k + 1);
+  }, []);
+
+  const introReady = introPhase !== "playing";
+
   return (
     <FramerMotionConfig reducedMotion="user">
       <MotionConfig reducedMotion="user">
         <SmoothScrollProvider>
           <div className="relative min-h-screen bg-white text-slate-900">
+            {/* Plane 0: Arrival Cinema Sequence (connects physically onto the closed 3D laptop lid) */}
+            <WelcomeCinemaOverlay
+              phase={introPhase}
+              runKey={introRunKey}
+              onBeginConnect={handleBeginConnect}
+              onComplete={handleComplete}
+              onSkip={handleSkip}
+            />
+
             {/* Plane 1: Ambient Architectural Field & Persistent 3D Laptop Background (pointer-events-none) */}
             <QuantumCanvasPlane />
-            <BackgroundLaptopStage />
+            <BackgroundLaptopStage introPhase={introPhase} introRunKey={introRunKey} />
 
             {/* Plane 2: Foreground Portfolio Interface (z-10, pointer-events-auto) */}
             <div className="pointer-events-auto relative z-10 flex min-h-screen flex-col">
-              <TopNav />
+              <TopNav introReady={introReady} />
               <main className="flex-1">
-                <WelcomeLaptopIntro />
+                <WelcomeLaptopIntro
+                  introReady={introReady}
+                  onReplayIntro={handleReplayIntro}
+                />
                 <HeroSection />
                 <ScrollVelocityMarquee baseVelocity={-1.5} />
 

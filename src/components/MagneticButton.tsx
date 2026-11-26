@@ -56,7 +56,9 @@ export function MagneticButton({
     </span>
   );
 
-  const sharedStyles = `group relative inline-flex min-h-[44px] items-center justify-center overflow-hidden rounded-xl px-5 py-2.5 text-xs font-semibold tracking-wide transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D9488] whitespace-nowrap shrink-0 ${
+  const isFullWidthMobile = className.includes("w-full");
+
+  const sharedStyles = `group relative inline-flex min-h-[44px] max-w-full items-center justify-center overflow-hidden rounded-xl px-4 sm:px-5 py-2.5 text-xs font-semibold tracking-wide transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0D9488] whitespace-nowrap shrink-0 ${
     isPrimary
       ? "bg-slate-950 text-white shadow-[0_10px_24px_rgba(15,23,42,0.16)] hover:bg-[#0D9488]"
       : "border border-teal-500/45 bg-white/60 text-slate-950 shadow-[0_6px_18px_rgba(13,148,136,0.12)] backdrop-blur-[4px] hover:border-emerald-500 hover:bg-emerald-100/80 hover:text-emerald-950"
@@ -68,7 +70,7 @@ export function MagneticButton({
       style={{ x: springX, y: springY }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative inline-flex rounded-xl"
+      className={`relative rounded-xl ${isFullWidthMobile ? "flex w-full sm:inline-flex sm:w-auto" : "inline-flex max-w-full"}`}
     >
       {href ? (
         <a

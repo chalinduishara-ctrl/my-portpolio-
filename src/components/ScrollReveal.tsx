@@ -126,17 +126,17 @@ export function ScrollSectionHeader({
 }: ScrollSectionHeaderProps) {
   return (
     <div
-      className={`rounded-2xl border border-teal-500/55 bg-gradient-to-r from-emerald-100/55 via-teal-50/48 to-sky-100/55 px-5 py-4 shadow-[0_14px_34px_rgba(14,165,233,0.14)] ring-1 ring-white/80 ring-inset backdrop-blur-[5px] sm:px-6 sm:py-5 ${className}`}
+      className={`rounded-2xl border border-teal-500/55 bg-gradient-to-r from-emerald-100/55 via-teal-50/48 to-sky-100/55 px-4 py-3.5 shadow-[0_14px_34px_rgba(14,165,233,0.14)] ring-1 ring-white/80 ring-inset backdrop-blur-[5px] sm:px-6 sm:py-5 ${className}`}
     >
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <ScrollReveal yOffset={16} scaleFrom={0.98}>
+        <ScrollReveal yOffset={16} scaleFrom={0.98} className="min-w-0">
           <div>
-            <p className="font-mono text-xs font-semibold tracking-wider text-[#0F766E]">
+            <p className="font-mono text-[11px] sm:text-xs font-semibold tracking-wider text-[#0F766E]">
               {kicker}
             </p>
             <h2
               style={{ textWrap: "balance" }}
-              className="mt-1.5 font-display text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
+              className="mt-1.5 font-display text-xl xs:text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl"
             >
               {title}
             </h2>

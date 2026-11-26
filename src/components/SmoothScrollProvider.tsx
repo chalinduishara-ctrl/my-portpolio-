@@ -10,26 +10,44 @@ export function smoothScrollTo(
 ) {
   if (typeof window === "undefined") return;
 
+  let resolvedTarget: HTMLElement | number | null = null;
+  let resolvedOffset = offset;
+
+  if (typeof target === "number") {
+    resolvedTarget = target;
+  } else if (typeof target === "string") {
+    const cleanId = target.replace(/^#/, "");
+    if (cleanId === "welcome" || cleanId === "top") {
+      resolvedTarget = 0;
+      resolvedOffset = 0;
+    } else {
+      resolvedTarget = document.getElementById(cleanId);
+    }
+  } else {
+    resolvedTarget = target;
+  }
+
+  if (resolvedTarget === null) return;
+
   if (activeLenis) {
-    activeLenis.scrollTo(target, {
-      offset,
-      duration: 1.15,
+    activeLenis.start();
+    activeLenis.scrollTo(resolvedTarget, {
+      offset: resolvedOffset,
+      duration: 1.05,
+      force: true,
     });
     return;
   }
 
-  if (typeof target === "number") {
-    window.scrollTo({ top: target, behavior: "smooth" });
+  if (typeof resolvedTarget === "number") {
+    window.scrollTo({ top: Math.max(0, resolvedTarget), behavior: "smooth" });
     return;
   }
 
-  const el =
-    typeof target === "string"
-      ? document.getElementById(target.replace(/^#/, ""))
-      : target;
-  if (!el) return;
-
-  const y = Math.max(0, el.getBoundingClientRect().top + window.scrollY + offset);
+  const y = Math.max(
+    0,
+    resolvedTarget.getBoundingClientRect().top + window.scrollY + resolvedOffset
+  );
   window.scrollTo({ top: y, behavior: "smooth" });
 }
 
@@ -47,17 +65,30 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
   useEffect(() => {
     if (typeof window === "undefined") return;
 
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search
+      );
+    }
+    window.scrollTo(0, 0);
+
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mediaQuery.matches) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 0.95,
       touchMultiplier: 1.15,
     });
     activeLenis = lenis;
+    lenis.scrollTo(0, { immediate: true, force: true });
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -94,13 +125,24 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
       const href = anchor.getAttribute("href");
       if (!href || href === "#") return;
 
-      const destination = document.getElementById(href.slice(1));
+      const cleanId = href.slice(1);
+      if (cleanId === "welcome" || cleanId === "top") {
+        event.preventDefault();
+        lenis.scrollTo(0, {
+          duration: 1.05,
+          force: true,
+        });
+        return;
+      }
+
+      const destination = document.getElementById(cleanId);
       if (!destination) return;
 
       event.preventDefault();
       lenis.scrollTo(destination, {
-        offset: href === "#welcome" ? 0 : -84,
-        duration: 1.15,
+        offset: -84,
+        duration: 1.05,
+        force: true,
       });
     };
 
