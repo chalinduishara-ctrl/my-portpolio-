@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-obsidian: #0f172a;
+  --color-surface: #f8fafc;
+  --color-quantum: #0d9488;
+}
+
+@layer base {
+  html {
+    scroll-behavior: auto;
+    scroll-padding-top: 5.5rem;
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #0f172a;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: rgba(13, 148, 136, 0.18);
+    color: #0f172a;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.quantum-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(209, 250, 229, 0.5) 0%,
+    rgba(224, 242, 254, 0.42) 100%
+  );
+  backdrop-filter: blur(4px) saturate(185%);
+  -webkit-backdrop-filter: blur(4px) saturate(185%);
+}
+
+.quantum-glass-cyan {
+  background: linear-gradient(
+    145deg,
+    rgba(165, 243, 252, 0.54) 0%,
+    rgba(204, 251, 241, 0.42) 52%,
+    rgba(224, 242, 254, 0.5) 100%
+  );
+  backdrop-filter: blur(4px) saturate(195%);
+  -webkit-backdrop-filter: blur(4px) saturate(195%);
+}
+
+.quantum-glass-emerald {
+  background: linear-gradient(
+    145deg,
+    rgba(167, 243, 208, 0.56) 0%,
+    rgba(209, 250, 229, 0.42) 52%,
+    rgba(220, 252, 231, 0.52) 100%
+  );
+  backdrop-filter: blur(4px) saturate(195%);
+  -webkit-backdrop-filter: blur(4px) saturate(195%);
+}
+
+.quantum-glass-cobalt {
+  background: linear-gradient(
+    145deg,
+    rgba(186, 230, 253, 0.56) 0%,
+    rgba(219, 234, 254, 0.42) 52%,
+    rgba(224, 242, 254, 0.52) 100%
+  );
+  backdrop-filter: blur(4px) saturate(195%);
+  -webkit-backdrop-filter: blur(4px) saturate(195%);
+}
+
+.quantum-glass-amber {
+  background: linear-gradient(
+    145deg,
+    rgba(167, 243, 208, 0.5) 0%,
+    rgba(186, 230, 253, 0.48) 52%,
+    rgba(204, 251, 241, 0.52) 100%
+  );
+  backdrop-filter: blur(4px) saturate(195%);
+  -webkit-backdrop-filter: blur(4px) saturate(195%);
+}
+
+.quantum-glass-nav {
+  background: linear-gradient(
+    90deg,
+    rgba(209, 250, 229, 0.68) 0%,
+    rgba(240, 253, 250, 0.7) 50%,
+    rgba(224, 242, 254, 0.68) 100%
+  );
+  backdrop-filter: blur(10px) saturate(185%);
+  -webkit-backdrop-filter: blur(10px) saturate(185%);
+}
+
+@keyframes photon-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.photon-trail-conic {
+  animation: photon-orbit 4.2s linear infinite;
+}
+
+/* Crisp studio scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.18);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 148, 136, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .photon-trail-conic {
+    animation: none;
+  }
+}
+
+/* Clean white-paper ATS resume output when user prints or saves PDF */
+@media print {
+  @page {
+    size: auto;
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-resume-sheet {
+    position: static !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
